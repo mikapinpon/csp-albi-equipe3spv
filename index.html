@@ -57,6 +57,10 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btnSyncRemote" title="Recharger les dernières données partagées" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-rotate text-emerald-400"></i>
+          <span class="hidden sm:inline">Actualiser</span>
+        </button>
         <button id="btnQuickPhones" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
           <i class="fa-solid fa-phone-volume text-amber-400"></i>
           <span>Numéros Utiles</span>
@@ -106,7 +110,7 @@
           <i class="fa-solid fa-palette mr-1"></i> Personnaliser le thème
         </button>
         <button id="btnOpenBackup" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">
-          <i class="fa-solid fa-database mr-1"></i> Code PIN &amp; Sauvegarde
+          <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Publier data.json &amp; PIN
         </button>
         <button id="btnLockAdmin" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-semibold hover:bg-slate-300">
           Verrouiller
@@ -120,8 +124,8 @@
 
   <footer class="bg-navy text-slate-300 text-xs py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
-      <span>CSP Albi • Équipe 3 — SDIS 81 • Stockage IndexedDB + Liens Google Drive</span>
-      <span id="footerStorageInfo">Calcul mémoire...</span>
+      <span>CSP Albi • Équipe 3 — SDIS 81 • Synchronisation GitHub (data.json) + Drive</span>
+      <span id="footerStorageInfo">Chargement...</span>
     </div>
   </footer>
 
@@ -142,10 +146,22 @@
     const DB_NAME = "csp_albi_eq3_portal_db";
     const DB_STORE = "state_store";
     const STATE_KEY = "portal_state_v1";
+    const REMOTE_DATA_URL = "./data.json";
     const LEGACY_KEYS = ["csp_albi_eq3_data", "csp_albi_eq3_state", "portal_state"];
+
+    const LIBRARY_CATEGORIES = [
+      "Incendie",
+      "FDF",
+      "Secours à Personnes (SUAP)",
+      "Secours Routier (SR)",
+      "Opérations Diverses / Risques Techno",
+      "Matériel & Véhicules",
+      "Procédures & Consignes SDIS 81"
+    ];
 
     const DEFAULT_STATE = {
       adminPin: "1818",
+      rootDriveUrl: "",
       theme: {
         title: "CSP ALBI • ÉQUIPE 3",
         badge: "SDIS 81",
@@ -187,16 +203,28 @@
       ],
       library: [
         { id: "b1", title: "GTO / FFCOS — Lecture du feu & ARI", category: "Incendie", notes: "Documentation opérationnelle incendie", driveUrl: "", fileType: "", dataUrl: "" },
-        { id: "b2", title: "FDF — Procédures & Cartographie Secteur", category: "FDF", notes: "Cartes DFCI et consignes feux de forêts", driveUrl: "", fileType: "", dataUrl: "" }
+        { id: "b2", title: "FDF — Procédures & Cartographie Secteur", category: "FDF", notes: "Cartes DFCI et consignes feux de forêts", driveUrl: "", fileType: "", dataUrl: "" },
+        { id: "b3", title: "Fiches Bilans & Secourisme (SUAP)", category: "Secours à Personnes (SUAP)", notes: "Protocoles VSAV et bilans d'urgence", driveUrl: "", fileType: "", dataUrl: "" },
+        { id: "b4", title: "Désincarcération & Véhicules Électriques", category: "Secours Routier (SR)", notes: "Zones de découpe et mise en sécurité", driveUrl": "", fileType: "", dataUrl: "" }
       ],
       meetings: [
         { id: "r1", title: "Débriefing Équipe 3 — Organisation & FMA", date: "Dernière réunion", summary: "Point sur les équipements, disponibilités et préparation des prochaines manœuvres." }
       ]
     };
 
-    let state = structuredClone(DEFAULT_STATE);
+    function cloneState(obj) {
+      try {
+        return structuredClone(obj);
+      } catch (_) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+    }
+
+    let state = cloneState(DEFAULT_STATE);
     let currentTab = "accueil";
+    let libraryCategoryFilter = "ALL";
     let isAdmin = false;
+    let syncStatusLabel = "Local";
 
     function openDB() {
       return new Promise((resolve, reject) => {
@@ -220,24 +248,27 @@
           req.onsuccess = () => resolve(req.result ?? null);
           req.onerror = () => resolve(null);
         });
-      } catch {
+      } catch (_) {
         return null;
       }
     }
 
     async function idbSet(key, value) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, "readwrite");
-        tx.objectStore(DB_STORE).put(value, key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(value, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
     }
 
     function normalizeLibraryItem(item) {
       return {
         ...item,
+        category: (item.category || "Incendie").trim(),
         driveUrl: item.driveUrl || item.link || "",
         notes: item.notes || item.details || "",
         fileType: item.fileType || "",
@@ -246,31 +277,44 @@
     }
 
     function mergeState(raw) {
-      if (!raw || typeof raw !== "object") return structuredClone(DEFAULT_STATE);
+      if (!raw || typeof raw !== "object") return cloneState(DEFAULT_STATE);
       return {
-        ...structuredClone(DEFAULT_STATE),
+        ...cloneState(DEFAULT_STATE),
         ...raw,
-        theme: { ...structuredClone(DEFAULT_STATE.theme), ...(raw.theme || {}) },
+        rootDriveUrl: raw.rootDriveUrl || "",
+        theme: { ...cloneState(DEFAULT_STATE.theme), ...(raw.theme || {}) },
         poll: {
-          ...structuredClone(DEFAULT_STATE.poll),
+          ...cloneState(DEFAULT_STATE.poll),
           ...(raw.poll || {}),
           options: Array.isArray(raw.poll?.options) && raw.poll.options.length
             ? raw.poll.options
-            : structuredClone(DEFAULT_STATE.poll.options)
+            : cloneState(DEFAULT_STATE.poll.options)
         },
-        phones: Array.isArray(raw.phones) ? raw.phones : structuredClone(DEFAULT_STATE.phones),
+        phones: Array.isArray(raw.phones) ? raw.phones : cloneState(DEFAULT_STATE.phones),
         plannings: Array.isArray(raw.plannings)
           ? raw.plannings.map((p) => ({ driveUrl: "", fileType: "", dataUrl: "", ...p }))
-          : structuredClone(DEFAULT_STATE.plannings),
-        manoeuvres: Array.isArray(raw.manoeuvres) ? raw.manoeuvres : structuredClone(DEFAULT_STATE.manoeuvres),
+          : cloneState(DEFAULT_STATE.plannings),
+        manoeuvres: Array.isArray(raw.manoeuvres) ? raw.manoeuvres : cloneState(DEFAULT_STATE.manoeuvres),
         cohesion: Array.isArray(raw.cohesion)
           ? raw.cohesion.map((c) => ({ driveUrl: "", fileType: "", dataUrl: "", ...c }))
-          : structuredClone(DEFAULT_STATE.cohesion),
+          : cloneState(DEFAULT_STATE.cohesion),
         library: Array.isArray(raw.library)
           ? raw.library.map(normalizeLibraryItem)
-          : structuredClone(DEFAULT_STATE.library),
-        meetings: Array.isArray(raw.meetings) ? raw.meetings : structuredClone(DEFAULT_STATE.meetings)
+          : cloneState(DEFAULT_STATE.library),
+        meetings: Array.isArray(raw.meetings) ? raw.meetings : cloneState(DEFAULT_STATE.meetings)
       };
+    }
+
+    async function fetchRemoteData() {
+      try {
+        const res = await fetch(`${REMOTE_DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (!json || typeof json !== "object") return null;
+        return json;
+      } catch (_) {
+        return null;
+      }
     }
 
     async function saveState() {
@@ -279,23 +323,25 @@
     }
 
     async function getStorageEstimate() {
-      if (navigator.storage && navigator.storage.estimate) {
-        const est = await navigator.storage.estimate();
-        return {
-          usedMB: ((est.usage || 0) / (1024 * 1024)).toFixed(2),
-          quotaMB: ((est.quota || 0) / (1024 * 1024)).toFixed(0)
-        };
-      }
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          return {
+            usedMB: ((est.usage || 0) / (1024 * 1024)).toFixed(2),
+            quotaMB: ((est.quota || 0) / (1024 * 1024)).toFixed(0)
+          };
+        }
+      } catch (_) {}
       const bytes = new Blob([JSON.stringify(state)]).size;
       return { usedMB: (bytes / (1024 * 1024)).toFixed(2), quotaMB: "Auto" };
     }
 
     async function updateStorageInfo() {
       const est = await getStorageEstimate();
-      const txt = `IndexedDB actif • ${est.usedMB} Mo utilisés / ${est.quotaMB} Mo`;
+      const txt = `Source : ${syncStatusLabel} • ${est.usedMB} Mo utilisés`;
       document.getElementById("footerStorageInfo").textContent = txt;
       const badge = document.getElementById("storageBadge");
-      if (badge) badge.textContent = `IndexedDB • ${est.usedMB} Mo`;
+      if (badge) badge.textContent = `${syncStatusLabel} • ${est.usedMB} Mo`;
     }
 
     async function compressImage(file, maxWidth = 1280, quality = 0.75) {
@@ -355,7 +401,7 @@
       }
       if (item.dataUrl && item.fileType?.startsWith("image/")) {
         parts.push(`
-          <div class="pt-1">
+          <div class="w-full pt-1">
             <img src="${item.dataUrl}" alt="${item.title}" class="rounded-xl w-full max-h-80 object-contain bg-slate-50 border" />
           </div>
         `);
@@ -428,7 +474,10 @@
                 </div>
                 <div class="text-xs text-slate-500">${p.desc || ""}</div>
               </div>
-              <a href="tel:${(p.number || "").replace(/\s+/g, "")}" class="font-mono font-bold text-primary whitespace-nowrap">${p.number}</a>
+              <div class="flex items-center gap-3">
+                <a href="tel:${(p.number || "").replace(/\s+/g, "")}" class="font-mono font-bold text-primary whitespace-nowrap">${p.number}</a>
+                ${isAdmin ? `<button data-del-ph="${p.id}" class="text-xs text-red-600 font-semibold">Suppr.</button>` : ""}
+              </div>
             </div>
           `).join("") || '<div class="p-4 text-sm text-slate-500">Aucun numéro trouvé.</div>'}
         </div>
@@ -454,6 +503,13 @@
           await saveState();
           renderPhonesModal(document.getElementById("phoneSearch").value);
         };
+        document.querySelectorAll("[data-del-ph]").forEach((b) => {
+          b.onclick = async () => {
+            state.phones = state.phones.filter((x) => x.id !== b.dataset.delPh);
+            await saveState();
+            renderPhonesModal(document.getElementById("phoneSearch").value);
+          };
+        });
       }
     }
 
@@ -477,48 +533,72 @@
 
     async function openBackupModal() {
       const est = await getStorageEstimate();
-      openModal("Code PIN & Sauvegarde (IndexedDB)", `
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
-          <div class="font-bold text-emerald-900">Stockage IndexedDB actif</div>
-          <div class="text-emerald-800 text-xs mt-0.5">Espace utilisé : <strong>${est.usedMB} Mo</strong> / ${est.quotaMB} Mo estimés</div>
+      openModal("Publier pour toute l'équipe (data.json) & Code PIN", `
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm space-y-1.5">
+          <div class="font-bold text-blue-950">Comment partager vos ajouts à toute l'Équipe 3 :</div>
+          <ol class="list-decimal list-inside text-blue-900 space-y-1">
+            <li>Cliquez sur <strong>Télécharger data.json</strong> ci-dessous.</li>
+            <li>Ouvrez <code>data.json</code> dans votre dépôt GitHub (<code>mikapinpon/csp-albi-equipe3spv</code>) et remplacez son contenu.</li>
+            <li>Tous vos collègues verront automatiquement la mise à jour à l'ouverture du site.</li>
+          </ol>
         </div>
-        <div class="space-y-2">
+
+        <div class="grid sm:grid-cols-2 gap-2.5">
+          <button id="exportDataJsonBtn" class="py-2.5 px-4 rounded-xl bg-primary hover:opacity-95 text-white font-bold text-sm">
+            <i class="fa-solid fa-download mr-1.5"></i> Télécharger data.json
+          </button>
+          <button id="copyDataJsonBtn" class="py-2.5 px-4 rounded-xl bg-navy hover:opacity-95 text-white font-bold text-sm">
+            <i class="fa-solid fa-copy mr-1.5"></i> Copier le JSON (coller sur GitHub)
+          </button>
+        </div>
+
+        <div class="space-y-2 pt-3 border-t">
+          <div class="text-xs font-bold uppercase text-slate-500">Restaurer un fichier JSON local</div>
+          <label class="block py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border text-slate-800 font-semibold text-sm text-center cursor-pointer">
+            <i class="fa-solid fa-upload mr-1.5"></i> Importer un fichier .json
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="space-y-2 pt-3 border-t">
           <label class="block text-xs font-bold uppercase text-slate-500">Modifier le Code PIN Administrateur</label>
           <div class="flex gap-2">
             <input id="newPinInput" value="${state.adminPin || "1818"}" class="border rounded-xl px-3 py-2 flex-1" />
             <button id="savePinBtn" class="px-4 py-2 rounded-xl bg-navy text-white font-semibold text-sm">Enregistrer</button>
           </div>
-        </div>
-        <div class="space-y-2 pt-2 border-t">
-          <div class="text-xs font-bold uppercase text-slate-500">Exporter / Importer les données (JSON)</div>
-          <div class="grid sm:grid-cols-2 gap-2.5">
-            <button id="exportJsonBtn" class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
-              <i class="fa-solid fa-download mr-1.5"></i> Télécharger la sauvegarde (.json)
-            </button>
-            <label class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border text-slate-800 font-semibold text-sm text-center cursor-pointer">
-              <i class="fa-solid fa-upload mr-1.5"></i> Restaurer une sauvegarde (.json)
-              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
-            </label>
-          </div>
+          <div class="text-[11px] text-slate-500">Stockage local IndexedDB : ${est.usedMB} Mo</div>
         </div>
       `);
+
+      document.getElementById("exportDataJsonBtn").onclick = () => {
+        const exportObj = cloneState(state);
+        if (exportObj.poll) exportObj.poll.votedOptionId = null;
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "data.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      document.getElementById("copyDataJsonBtn").onclick = async () => {
+        const exportObj = cloneState(state);
+        if (exportObj.poll) exportObj.poll.votedOptionId = null;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(exportObj, null, 2));
+          alert("Contenu de data.json copié dans le presse-papiers ! Collez-le dans data.json sur GitHub.");
+        } catch (_) {
+          alert("Copie automatique bloquée par le navigateur : utilisez « Télécharger data.json ».");
+        }
+      };
 
       document.getElementById("savePinBtn").onclick = async () => {
         const pin = document.getElementById("newPinInput").value.trim();
         if (pin.length < 4) return alert("PIN de 4 caractères minimum.");
         state.adminPin = pin;
         await saveState();
-        alert("Code PIN enregistré.");
-      };
-
-      document.getElementById("exportJsonBtn").onclick = () => {
-        const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `csp-albi-eq3-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        alert("Code PIN enregistré (pensez à republier data.json si vous voulez le partager).");
       };
 
       document.getElementById("importJsonInput").onchange = async (e) => {
@@ -531,8 +611,8 @@
           applyTheme();
           renderTab();
           openBackupModal();
-          alert("Sauvegarde restaurée avec succès.");
-        } catch {
+          alert("Fichier JSON chargé avec succès.");
+        } catch (_) {
           alert("Fichier JSON invalide.");
         }
       };
@@ -839,14 +919,59 @@
       }
 
       if (currentTab === "bibliotheque") {
+        const allCategories = Array.from(new Set([
+          ...LIBRARY_CATEGORIES,
+          ...state.library.map((it) => (it.category || "").trim()).filter(Boolean)
+        ]));
+        const visibleItems = libraryCategoryFilter === "ALL"
+          ? state.library
+          : state.library.filter((it) => (it.category || "").toLowerCase() === libraryCategoryFilter.toLowerCase());
+        const rootDrive = sanitizeUrl(state.rootDriveUrl);
+
         container.innerHTML = `
-          <h2 class="font-display font-bold text-xl text-navy">Bibliothèque (Incendie / FDF / Secours)</h2>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-xl text-navy">Bibliothèque Opérationnelle — Toutes Catégories</h2>
+              <p class="text-xs text-slate-500">Liens Google Drive, PDF, JPEG, JPG et PNG disponibles dans chaque catégorie</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${rootDrive ? `
+                <a href="${rootDrive}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:opacity-95 shadow-sm">
+                  <i class="fa-brands fa-google-drive text-amber-400"></i>
+                  <span>Dossier Drive Équipe 3</span>
+                </a>` : ""}
+              ${isAdmin ? `
+                <button id="editRootDriveBtn" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">
+                  <i class="fa-brands fa-google-drive mr-1"></i> ${rootDrive ? "Modifier le Drive racine" : "Configurer Drive racine"}
+                </button>` : ""}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button data-lib-filter="ALL" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${libraryCategoryFilter === "ALL" ? "bg-primary text-white" : "bg-white border text-slate-700 hover:bg-slate-50"}">
+              Toutes (${state.library.length})
+            </button>
+            ${allCategories.map((cat) => {
+              const count = state.library.filter((it) => (it.category || "").toLowerCase() === cat.toLowerCase()).length;
+              const active = libraryCategoryFilter.toLowerCase() === cat.toLowerCase();
+              return `
+                <button data-lib-filter="${cat.replace(/"/g, "&quot;")}" class="px-3 py-1.5 rounded-full text-xs font-bold transition ${active ? "bg-primary text-white" : "bg-white border text-slate-700 hover:bg-slate-50"}">
+                  ${cat} (${count})
+                </button>`;
+            }).join("")}
+          </div>
+
           ${isAdmin ? `
             <div class="bg-white rounded-2xl p-4 border space-y-3">
-              <div class="font-bold text-sm text-navy">Ajouter une ressource (Lien Google Drive et/ou PDF, JPEG, JPG, PNG)</div>
-              <div class="grid sm:grid-cols-2 gap-2.5">
-                <input id="libTitle" placeholder="Titre (ex. GTO Lecture du feu / Cartes DFCI)" class="border rounded-lg px-3 py-2 text-sm" />
-                <input id="libCat" placeholder="Catégorie (Incendie, FDF, Secours, ARI...)" class="border rounded-lg px-3 py-2 text-sm" />
+              <div class="font-bold text-sm text-navy">Ajouter une ressource (Lien Google Drive et/ou PDF, JPEG, JPG, PNG — toutes catégories)</div>
+              <div class="grid sm:grid-cols-3 gap-2.5">
+                <select id="libCatSelect" class="border rounded-lg px-3 py-2 text-sm bg-white">
+                  ${allCategories.map((c) => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("")}
+                  <option value="__custom__">+ Autre catégorie...</option>
+                </select>
+                <input id="libCatCustom" placeholder="Nom de la nouvelle catégorie" class="hidden border rounded-lg px-3 py-2 text-sm" />
+                <input id="libTitle" placeholder="Titre (ex. GTO Lecture du feu / Cartes DFCI)" class="sm:col-span-2 border rounded-lg px-3 py-2 text-sm" />
               </div>
               <textarea id="libNotes" rows="2" placeholder="Description ou résumé..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
               <div class="grid sm:grid-cols-2 gap-2.5 items-center">
@@ -855,8 +980,9 @@
               </div>
               <button id="addLibBtn" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Ajouter à la bibliothèque</button>
             </div>` : ""}
+
           <div class="grid md:grid-cols-2 gap-4">
-            ${state.library.map((it) => `
+            ${visibleItems.map((it) => `
               <div class="bg-white rounded-2xl p-4 border shadow-sm space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div>
@@ -868,13 +994,41 @@
                 <p class="text-sm text-slate-700">${it.notes || ""}</p>
                 ${renderAttachmentBlock(it)}
               </div>
-            `).join("")}
+            `).join("") || '<div class="bg-white rounded-2xl p-6 border text-sm text-slate-500">Aucun document dans cette catégorie pour le moment.</div>'}
           </div>
         `;
+
+        container.querySelectorAll("[data-lib-filter]").forEach((btn) => {
+          btn.onclick = () => {
+            libraryCategoryFilter = btn.dataset.libFilter;
+            renderTab();
+          };
+        });
+
         if (isAdmin) {
+          const catSelect = document.getElementById("libCatSelect");
+          const catCustom = document.getElementById("libCatCustom");
+          const titleInput = document.getElementById("libTitle");
+          catSelect.onchange = () => {
+            const isCustom = catSelect.value === "__custom__";
+            catCustom.classList.toggle("hidden", !isCustom);
+            titleInput.classList.toggle("sm:col-span-2", !isCustom);
+          };
+
+          document.getElementById("editRootDriveBtn").onclick = async () => {
+            const url = prompt("Lien du dossier Google Drive principal de la bibliothèque :", state.rootDriveUrl || "");
+            if (url !== null) {
+              state.rootDriveUrl = url.trim();
+              await saveState();
+              renderTab();
+            }
+          };
+
           document.getElementById("addLibBtn").onclick = async () => {
-            const title = document.getElementById("libTitle").value.trim();
-            const category = document.getElementById("libCat").value.trim() || "Documentation";
+            const title = titleInput.value.trim();
+            const category = catSelect.value === "__custom__"
+              ? (catCustom.value.trim() || "Autre")
+              : catSelect.value;
             const notes = document.getElementById("libNotes").value.trim();
             const driveUrl = document.getElementById("libDrive").value.trim();
             const file = document.getElementById("libFile").files[0];
@@ -893,6 +1047,7 @@
             await saveState();
             renderTab();
           };
+
           container.querySelectorAll("[data-del-lib]").forEach((b) => {
             b.onclick = async () => {
               state.library = state.library.filter((x) => x.id !== b.dataset.delLib);
@@ -954,30 +1109,54 @@
       }
     }
 
-    async function initApp() {
-      const saved = await idbGet(STATE_KEY);
-      if (saved) {
-        state = mergeState(saved);
-      } else {
-        for (const k of LEGACY_KEYS) {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            try {
-              state = mergeState(JSON.parse(raw));
-              await idbSet(STATE_KEY, state);
-              break;
-            } catch {}
+    async function initApp(forceRemote = false) {
+      try {
+        const remote = await fetchRemoteData();
+        const saved = await idbGet(STATE_KEY);
+
+        if (remote && (forceRemote || !saved)) {
+          state = mergeState(remote);
+          await idbSet(STATE_KEY, state);
+          syncStatusLabel = "GitHub (data.json)";
+        } else if (saved) {
+          state = mergeState(saved);
+          syncStatusLabel = remote ? "Local + GitHub prêt" : "Local IndexedDB";
+        } else {
+          for (const k of LEGACY_KEYS) {
+            const raw = localStorage.getItem(k);
+            if (raw) {
+              try {
+                state = mergeState(JSON.parse(raw));
+                await idbSet(STATE_KEY, state);
+                break;
+              } catch (_) {}
+            }
           }
+          syncStatusLabel = "Par défaut";
         }
+      } catch (e) {
+        console.error("Erreur init:", e);
+        state = cloneState(DEFAULT_STATE);
+        syncStatusLabel = "Mode secours";
       }
-      applyTheme();
-      renderTab();
-      updateStorageInfo();
+
+      try { applyTheme(); } catch (e) { console.error(e); }
+      try { renderTab(); } catch (e) {
+        document.getElementById("appContent").innerHTML =
+          '<div class="bg-white rounded-2xl p-5 border text-red-700 font-semibold">Erreur d\'affichage : ' + (e.message || e) + '</div>';
+      }
+      try { await updateStorageInfo(); } catch (_) {
+        document.getElementById("footerStorageInfo").textContent = "Portail prêt";
+      }
     }
 
     document.querySelectorAll(".nav-tab").forEach((b) => {
       b.onclick = () => { currentTab = b.dataset.tab; renderTab(); };
     });
+    document.getElementById("btnSyncRemote").onclick = async () => {
+      await initApp(true);
+      alert("Données synchronisées depuis data.json !");
+    };
     document.getElementById("btnQuickPhones").onclick = () => renderPhonesModal("");
     document.getElementById("btnAdminToggle").onclick = () => (isAdmin ? openBackupModal() : openPinModal());
     document.getElementById("btnLockAdmin").onclick = () => { isAdmin = false; applyTheme(); renderTab(); };
@@ -986,7 +1165,7 @@
     document.getElementById("modalClose").onclick = closeModal;
     document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
 
-    initApp();
+    initApp(false);
   </script>
 </body>
 </html>
