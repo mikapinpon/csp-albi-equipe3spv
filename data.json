@@ -1,0 +1,52 @@
+{
+  "adminPin": "1818",
+  "rootDriveUrl": "",
+  "theme": {
+    "title": "CSP ALBI • ÉQUIPE 3",
+    "badge": "SDIS 81",
+    "slogan": "« Les Costauds de la Cathédrale » • Portail d'Équipe",
+    "logoType": "occitan",
+    "customLogo": "",
+    "primary": "#D91E2A",
+    "primaryDark": "#991B1B",
+    "navy": "#0F1E36",
+    "navyLight": "#1B3154",
+    "accent": "#F59E0B"
+  },
+  "flashAlert": "Pensez à vérifier vos bouteilles ARI et vos gants de feu avant la manœuvre de samedi matin !",
+  "poll": {
+    "question": "Menu du prochain repas de garde de samedi midi ?",
+    "options": [
+      { "id": "p1", "text": "Entrecôte grillée & frites maison", "votes": 7 },
+      { "id": "p2", "text": "Cassoulet traditionnel du Tarn", "votes": 5 },
+      { "id": "p3", "text": "Lasagnes bolognaise + Tiramisu", "votes": 4 }
+    ],
+    "votedOptionId": null
+  },
+  "phones": [
+    { "id": "ph1", "label": "Standard CSP Albi", "desc": "Poste de garde / Chef de garde", "number": "05 63 48 18 18", "priority": true },
+    { "id": "ph2", "label": "CODIS 81", "desc": "Salle Opé / Ligne directe opérationnelle", "number": "05 63 77 35 18", "priority": true },
+    { "id": "ph3", "label": "Chef d'Équipe 3", "desc": "Remplacements & Astreintes", "number": "06 12 34 56 78", "priority": false },
+    { "id": "ph4", "label": "Amicale des Pompiers d'Albi", "desc": "Foyer & Calendriers", "number": "Poste interne 412", "priority": false }
+  ],
+  "plannings": [
+    { "id": "pl1", "title": "Planning de Garde — Équipe 3", "category": "garde", "period": "CSP Albi • SDIS 81", "updatedAt": "Diffusé par l'encadrement", "driveUrl": "", "fileType": "", "dataUrl": "" },
+    { "id": "pl2", "title": "Planning Formation — Calendrier SDIS 81", "category": "formation", "period": "Groupement Nord / Albi", "updatedAt": "Diffusion DDSIS 81", "driveUrl": "", "fileType": "", "dataUrl": "" }
+  ],
+  "manoeuvres": [
+    { "id": "m1", "title": "Feu d'habitation R+2 avec sauvetage", "type": "Manœuvre", "date": "Samedi • 08h30", "location": "CSP Albi", "notes": "Binômes ARI, établissement LDV 500, reconnaissance." },
+    { "id": "m2", "title": "FMA Incendie — Caisson d'observation", "type": "FMA", "date": "Prochaine séance", "location": "Plateau Technique", "notes": "Lecture du feu, gestion des ouvrants, refroidissement." }
+  ],
+  "cohesion": [
+    { "id": "c1", "title": "Planning Repas de Garde — Équipe 3", "category": "repas", "date": "Samedi midi", "details": "Tour de popote et menus prévus. Votez dans le sondage d'accueil.", "driveUrl": "", "fileType": "", "dataUrl": "" }
+  ],
+  "library": [
+    { "id": "b1", "title": "GTO / FFCOS — Lecture du feu & ARI", "category": "Incendie", "notes": "Documentation opérationnelle incendie", "driveUrl": "", "fileType": "", "dataUrl": "" },
+    { "id": "b2", "title": "FDF — Procédures & Cartographie Secteur", "category": "FDF", "notes": "Cartes DFCI et consignes feux de forêts", "driveUrl": "", "fileType": "", "dataUrl": "" },
+    { "id": "b3", "title": "Fiches Bilans & Secourisme (SUAP)", "category": "Secours à Personnes (SUAP)", "notes": "Protocoles VSAV et bilans d'urgence", "driveUrl": "", "fileType": "", "dataUrl": "" },
+    { "id": "b4", "title": "Désincarcération & Véhicules Électriques", "category": "Secours Routier (SR)", "notes": "Zones de découpe et mise en sécurité", "driveUrl": "", "fileType": "", "dataUrl": "" }
+  ],
+  "meetings": [
+    { "id": "r1", "title": "Débriefing Équipe 3 — Organisation & FMA", "date": "Dernière réunion", "summary": "Point sur les équipements, disponibilités et préparation des prochaines manœuvres." }
+  ]
+}
