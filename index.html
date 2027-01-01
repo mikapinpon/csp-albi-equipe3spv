@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSP Albi • Équipe 3 - Portail Sapeurs-Pompiers SDIS 81</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --theme-primary: #D91E2A;
+            --theme-primary-dark: #991B1B;
+            --theme-navy: #0F1E36;
+            --theme-navy-light: #1B3154;
+            --theme-accent: #F59E0B;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .fade-in { animation: fadeIn 0.25s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bg-albi-header {
+            background: linear-gradient(135deg, var(--theme-navy) 0%, var(--theme-navy-light) 60%, var(--theme-primary-dark) 100%);
+        }
+
+        .btn-theme-primary {
+            background-color: var(--theme-primary);
+            color: #ffffff;
+        }
+        .btn-theme-primary:hover {
+            background-color: var(--theme-primary-dark);
+        }
+
+        .btn-theme-navy {
+            background-color: var(--theme-navy);
+            color: #ffffff;
+        }
+        .btn-theme-navy:hover {
+            background-color: var(--theme-navy-light);
+        }
+
+        .text-theme-primary { color: var(--theme-primary); }
+        .text-theme-navy { color: var(--theme-navy); }
+        .text-theme-accent { color: var(--theme-accent); }
+        .bg-theme-navy { background-color: var(--theme-navy); }
+        .bg-theme-accent { background-color: var(--theme-accent); }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-albi-header text-white shadow-lg sticky top-0 z-40 border-b-4" style="border-color: var(--theme-accent);">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Custom Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('accueil')">
+                <div id="headerLogoBox" class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md border-2 shrink-0 overflow-hidden" style="background-color: var(--theme-primary); border-color: var(--theme-accent);">
+                    <!-- Dynamic Logo -->
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span id="headerTitle" class="font-display font-extrabold text-lg sm:text-xl tracking-tight leading-none">CSP ALBI • ÉQUIPE 3</span>
+                        <span id="headerBadge" class="bg-white/15 border border-white/30 text-[11px] font-bold px-2 py-0.5 rounded-full" style="color: var(--theme-accent);">SDIS 81</span>
+                    </div>
+                    <p id="headerSlogan" class="text-xs text-slate-200 font-medium mt-0.5">« Les Costauds de la Cathédrale » • Portail d'Équipe</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button onclick="openPhonesModal()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition" title="Numéros Utiles">
+                    <i class="fa-solid fa-phone-volume" style="color: var(--theme-accent);"></i>
+                    <span class="hidden sm:inline">Numéros Utiles</span>
+                </button>
+
+                <button id="btnAdminToggle" onclick="handleAdminClick()" class="px-3.5 py-2 rounded-xl btn-theme-primary text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition border border-white/20">
+                    <i id="adminBtnIcon" class="fa-solid fa-lock"></i>
+                    <span id="adminBtnText">Admin</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Active Bar -->
+        <div id="adminBar" class="hidden px-4 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2" style="background-color: var(--theme-accent); color: var(--theme-navy);">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-base"></i>
+                <span>MODE ENCADREMENT ACTIF — Édition autorisée.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openCustomizeModal()" class="btn-theme-primary px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-palette"></i> Personnaliser l'appli
+                </button>
+                <button onclick="openSecurityModal()" class="btn-theme-navy px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-key"></i> Code PIN & Sauvegarde
+                </button>
+                <button onclick="lockAdmin()" class="bg-black/15 hover:bg-black/25 px-3 py-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-lock"></i> Verrouiller
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-black/25 backdrop-blur border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar py-1.5 gap-1 sm:gap-2">
+                <button data-tab="accueil" onclick="switchTab('accueil')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <i class="fa-solid fa-house-fire"></i> Accueil
+                </button>
+                <button data-tab="plannings" onclick="switchTab('plannings')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <i class="fa-solid fa-calendar-days"></i> Plannings & SDIS 81
+                </button>
+                <button data-tab="ops" onclick="switchTab('ops')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <!-- Custom SVG Helmet + Nozzle mini icon -->
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 18C6 11.5 10.5 7 16 7C21.5 7 26 11.5 26 18L28 21H4L6 18Z" fill="currentColor"/>
+                        <path d="M13 6.5C13 5.4 14.3 4.5 16 4.5C17.7 4.5 19 5.4 19 6.5V9H13V6.5Z" fill="#F59E0B"/>
+                        <path d="M9 15.5C11.5 14 20.5 14 23 15.5L22 19.5C19 18.5 13 18.5 10 19.5L9 15.5Z" fill="#FBBF24"/>
+                    </svg>
+                    <span>Manœuvres & FMA</span>
+                </button>
+                <button data-tab="cohesion" onclick="switchTab('cohesion')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <i class="fa-solid fa-utensils"></i> Cohésion & Vie d'Équipe
+                </button>
+                <button data-tab="library" onclick="switchTab('library')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <i class="fa-solid fa-book-medical"></i> Bibliothèque
+                </button>
+                <button data-tab="team" onclick="switchTab('team')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+                    <i class="fa-solid fa-sitemap"></i> Équipe & Réunions
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+        <!-- Toast Container -->
+        <div id="toastBox" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+        <!-- ==================== TAB 1: ACCUEIL (HOME DASHBOARD) ==================== -->
+        <section id="tab-accueil" class="tab-panel fade-in space-y-6">
+            <!-- Flash Info Encadrement -->
+            <div class="rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3" style="background: linear-gradient(90deg, var(--theme-primary) 0%, var(--theme-navy) 100%);">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-xl">
+                        <i class="fa-solid fa-bullhorn"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-md">Consigne / Info Flash</span>
+                        <p id="dashFlashText" class="font-bold text-sm sm:text-base mt-1"></p>
+                    </div>
+                </div>
+                <button onclick="openEditFlashModal()" class="admin-only hidden bg-white text-slate-900 font-bold text-xs px-3.5 py-2 rounded-xl shadow hover:bg-slate-100 shrink-0">
+                    <i class="fa-solid fa-pen mr-1"></i> Modifier
+                </button>
+            </div>
+
+            <!-- 4 Cartes de Synthèse Rapide -->
+            <div id="dashSummaryCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Généré par JS -->
+            </div>
+
+            <!-- Ligne Centrale : La Perle du Mois + Sondage Équipe -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- La Perle du Mois -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 text-slate-100 text-8xl pointer-events-none">
+                        <i class="fa-solid fa-quote-right"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-trophy text-amber-500"></i> LA PHRASE DU MOIS
+                            </span>
+                            <button onclick="switchTab('cohesion')" class="text-xs font-bold text-theme-primary hover:underline">Voir tout →</button>
+                        </div>
+                        <blockquote id="dashQuoteText" class="text-lg sm:text-xl font-extrabold text-theme-navy italic leading-snug my-3"></blockquote>
+                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">
+                            <span id="dashQuoteAuthor" class="font-bold text-theme-primary"></span> • <span id="dashQuoteContext"></span>
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <button onclick="likeTopQuote()" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 font-bold text-xs px-3.5 py-2 rounded-xl transition">
+                            <span>😂 Énorme !</span>
+                            <span id="dashQuoteLikes" class="bg-white px-2 py-0.5 rounded-full shadow-sm">0</span>
+                        </button>
+                        <button onclick="openQuoteModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1">
+                            <i class="fa-solid fa-plus-circle"></i> Proposer une perle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sondage Rapide -->
+                <div class="lg:col-span-5 bg-theme-navy text-white rounded-2xl shadow-md p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-theme-accent flex items-center gap-1.5">
+                                <i class="fa-solid fa-square-poll-vertical"></i> Sondage Popote / Équipe
+                            </span>
+                            <button onclick="openPollModal()" class="admin-only hidden text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg">
+                                <i class="fa-solid fa-pen"></i> Éditer
+                            </button>
+                        </div>
+                        <h3 id="dashPollQuestion" class="font-bold text-base sm:text-lg mb-4"></h3>
+                        <div id="dashPollOptions" class="space-y-2.5"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-300 mt-4 flex items-center justify-between">
+                        <span>Touchez une ligne pour voter</span>
+                        <span id="dashPollTotal" class="font-bold text-theme-accent">0 vote</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ligne Basse : Anniversaires du mois + Prochaine Réunion & Accès Directs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Anniversaires -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-extrabold text-base text-theme-navy flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center"><i class="fa-solid fa-cake-candles"></i></span>
+                            Anniversaires du Mois
+                        </h3>
+                        <button onclick="switchTab('cohesion')" class="text-xs font-bold text-theme-primary hover:underline">Cohésion →</button>
+                    </div>
+                    <div id="dashBirthdaysList" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Prochaine Réunion & Raccourcis -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display font-extrabold text-base text-theme-navy flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-users-rectangle"></i></span>
+                                Prochaine Réunion d'Équipe
+                            </h3>
+                            <span id="dashMeetingBadge" class="text-xs font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg"></span>
+                        </div>
+                        <p id="dashMeetingTitle" class="font-bold text-slate-800 text-sm mb-1"></p>
+                        <p id="dashMeetingAgenda" class="text-xs text-slate-500 line-clamp-2"></p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-slate-500"><i class="fa-solid fa-clipboard-check text-emerald-600 mr-1"></i> Absents ? Voir les CR</span>
+                        <div class="flex gap-2">
+                            <button onclick="switchTab('library')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">Bibliothèque</button>
+                            <button onclick="switchTab('team')" class="btn-theme-navy text-xs font-bold px-3.5 py-2 rounded-xl transition">Réunions & CR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: PLANNINGS & FORMATIONS SDIS 81 ==================== -->
+        <section id="tab-plannings" class="tab-panel hidden fade-in space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-theme-navy">Plannings de Garde & Formations SDIS 81</h2>
+                    <p class="text-sm text-slate-500">Consultez et zoomez sur les plannings importés (JPG, PNG, BMP, PDF).</p>
+                </div>
+                <button onclick="openDocUploadModal('planning')" class="admin-only hidden btn-theme-primary font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 self-start">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Importer un Planning
+                </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                <button onclick="setPlanningFilter('all', this)" class="plan-filter-btn px-4 py-2 rounded-xl text-xs font-bold btn-theme-navy">Tous</button>
+                <button onclick="setPlanningFilter('garde', this)" class="plan-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Plannings de Garde</button>
+                <button onclick="setPlanningFilter('sdis81', this)" class="plan-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200">Formations SDIS 81</button>
+            </div>
+
+            <div id="planningsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <!-- ==================== TAB 3: MANŒUVRES & FMA ==================== -->
+        <section id="tab-ops" class="tab-panel hidden fade-in space-y-8">
+            <!-- Bannière Thématique Casque F1 & Lance à Incendie LDV -->
+            <div class="rounded-2xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden border-b-4" style="background: linear-gradient(135deg, var(--theme-navy) 0%, var(--theme-navy-light) 55%, var(--theme-primary-dark) 100%); border-color: var(--theme-accent);">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
+                    <!-- Illustration Casque F1 (Gauche) -->
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-2 flex items-center justify-center shrink-0 shadow-inner">
+                            <svg class="w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Nuquière -->
+                                <path d="M16 48C14 54 15 61 19 64L27 59L24 47H16Z" fill="#1E293B"/>
+                                <!-- Calotte rouge F1 -->
+                                <path d="M16 45C16 28 27 17 42 17C56 17 65 27 66 42L71 48C72 50 70 52 67 52H14C12 52 11 49 13 47L16 45Z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
+                                <!-- Cimier central -->
+                                <path d="M32 18C34 12 46 12 50 18L53 31H29L32 18Z" fill="#EF4444" stroke="#F59E0B" stroke-width="1.8"/>
+                                <!-- Visière dorée / chromée -->
+                                <path d="M38 30C47 28 58 30 64 35L62 46C55 44 45 44 37 46L38 30Z" fill="url(#visorGold)" stroke="#B45309" stroke-width="1.5"/>
+                                <!-- Reflet visière -->
+                                <path d="M42 33C48 32 54 33 59 36" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round"/>
+                                <!-- Jugulaire -->
+                                <path d="M28 51L33 65H39L35 51" fill="#334155"/>
+                                <circle cx="29" cy="46" r="3" fill="#F59E0B"/>
+                                <defs>
+                                    <linearGradient id="visorGold" x1="37" y1="30" x2="64" y2="46" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#FDE68A"/>
+                                        <stop offset="0.5" stop-color="#F59E0B"/>
+                                        <stop offset="1" stop-color="#B45309"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25" style="color: var(--theme-accent);">
+                                <i class="fa-solid fa-fire-extinguisher"></i> Entraînement & Maintien des Acquis
+                            </span>
+                            <h2 class="font-display font-extrabold text-xl sm:text-2xl mt-1.5 tracking-tight">Manœuvres & FMA • Équipe 3</h2>
+                            <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Préparation opérationnelle, manœuvres incendie/SR et formations continues.</p>
+                        </div>
+                    </div>
+
+                    <!-- Illustration Lance à Incendie LDV avec Jet d'Eau (Droite) -->
+                    <div class="flex items-center gap-3 self-end md:self-center">
+                        <div class="w-24 h-16 sm:w-28 sm:h-20 rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-2 flex items-center justify-center shrink-0 shadow-inner">
+                            <svg class="w-full h-full" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Tuyau souple -->
+                                <path d="M4 56C12 56 16 48 22 46" stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+                                <!-- Raccord DSP -->
+                                <rect x="19" y="38" width="9" height="14" rx="2" transform="rotate(-18 19 38)" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+                                <!-- Corps de la lance LDV -->
+                                <rect x="27" y="34" width="28" height="13" rx="3" transform="rotate(-18 27 34)" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+                                <!-- Poignée pistolet -->
+                                <path d="M35 45L32 58H39L41 44" fill="#DC2626" stroke="#991B1B" stroke-width="1.2"/>
+                                <!-- Étrier de manœuvre -->
+                                <path d="M38 29L45 21L51 25" stroke="#EF4444" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <!-- Tête de diffusion réglable -->
+                                <rect x="52" y="25" width="12" height="15" rx="2" transform="rotate(-18 52 25)" fill="#DC2626" stroke="#FBBF24" stroke-width="1.5"/>
+                                <!-- Jet d'eau diffusé / bâton -->
+                                <path d="M65 26L104 10" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M66 30L106 24" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M67 34L102 38" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 3"/>
+                                <circle cx="96" cy="18" r="2" fill="#E0F2FE"/>
+                                <circle cx="88" cy="32" r="1.8" fill="#E0F2FE"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0 p-1.5">
+                            <!-- Mini Casque F1 SVG -->
+                            <svg class="w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 45C16 28 27 17 42 17C56 17 65 27 66 42L71 48C72 50 70 52 67 52H14C12 52 11 49 13 47L16 45Z" fill="#DC2626"/>
+                                <path d="M32 18C34 12 46 12 50 18L53 31H29L32 18Z" fill="#F59E0B"/>
+                                <path d="M38 30C47 28 58 30 64 35L62 46C55 44 45 44 37 46L38 30Z" fill="#FBBF24"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-theme-navy">Prochaines Manœuvres d'Équipe</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Thèmes, dates, lieux, consignes et inscription de présence.</p>
+                        </div>
+                    </div>
+                    <button onclick="openOpsModal('manoeuvre')" class="admin-only hidden btn-theme-primary font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 self-start">
+                        <i class="fa-solid fa-plus"></i> Ajouter une Manœuvre
+                    </button>
+                </div>
+                <div id="manoeuvresGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+            </div>
+
+            <hr class="border-slate-200">
+
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 p-1.5">
+                            <!-- Mini Lance à Incendie SVG -->
+                            <svg class="w-full h-full" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="20" y="34" width="34" height="14" rx="3" transform="rotate(-18 20 34)" fill="#0F1E36"/>
+                                <path d="M30 46L27 60H35L37 45" fill="#DC2626"/>
+                                <rect x="50" y="24" width="13" height="16" rx="2" transform="rotate(-18 50 24)" fill="#DC2626"/>
+                                <path d="M64 25L104 9" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+                                <path d="M66 30L106 24" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+                                <path d="M67 35L102 39" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-theme-navy">Prochaines FMA (Maintien des Acquis)</h3>
+                            <p class="text-xs sm:text-sm text-slate-500">Dates et consignes des sessions de formation continue.</p>
+                        </div>
+                    </div>
+                    <button onclick="openOpsModal('fma')" class="admin-only hidden btn-theme-navy font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 self-start">
+                        <i class="fa-solid fa-plus"></i> Ajouter une FMA
+                    </button>
+                </div>
+                <div id="fmaGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: COHÉSION & VIE D'ÉQUIPE ==================== -->
+        <section id="tab-cohesion" class="tab-panel hidden fade-in space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tours de repas -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="font-display font-extrabold text-xl text-theme-navy flex items-center gap-2">
+                                <i class="fa-solid fa-utensils text-theme-primary"></i> Tours de Repas de Garde
+                            </h2>
+                            <p class="text-xs text-slate-500">Planning des cuistots et popotes de garde</p>
+                        </div>
+                        <button onclick="openDocUploadModal('repas')" class="admin-only hidden btn-theme-primary text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-image"></i> Importer Planning Repas
+                        </button>
+                    </div>
+                    <div id="mealViewerBox"></div>
+                </div>
+
+                <!-- Anniversaires & Agenda Cohésion -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-display font-extrabold text-lg text-theme-navy flex items-center gap-2">
+                                <i class="fa-solid fa-cake-candles text-pink-500"></i> Anniversaires
+                            </h3>
+                            <button onclick="openBirthdayModal()" class="admin-only hidden bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                                <i class="fa-solid fa-plus"></i> Ajouter
+                            </button>
+                        </div>
+                        <div id="birthdaysFullList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="bg-theme-navy text-white rounded-2xl shadow-md p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display font-extrabold text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-champagne-glasses text-theme-accent"></i> Sorties & Amicale
+                            </h3>
+                            <button onclick="openCohesionEventModal()" class="admin-only hidden bg-theme-accent text-slate-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                                + Événement
+                            </button>
+                        </div>
+                        <div id="cohesionEventsList" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mur des Perles -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-theme-navy flex items-center gap-2">
+                            <i class="fa-solid fa-face-laugh-squint text-amber-500"></i> La Phrase du Mois & Mur des Perles
+                        </h2>
+                        <p class="text-xs text-slate-500">Les meilleures répliques de l'équipe en garde ou en manœuvre !</p>
+                    </div>
+                    <button onclick="openQuoteModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                        <i class="fa-solid fa-plus"></i> Ajouter une phrase rigolote
+                    </button>
+                </div>
+                <div id="quotesWallGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: BIBLIOTHÈQUE DU SAVOIR ==================== -->
+        <section id="tab-library" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-display font-extrabold text-2xl text-theme-navy flex items-center gap-2">
+                            <i class="fa-solid fa-book-open-reader text-theme-primary"></i> Bibliothèque du Savoir
+                        </h2>
+                        <p class="text-sm text-slate-500">GDO, GTO, fiches réflexes, documents PDF/Images et liens utiles.</p>
+                    </div>
+                    <button onclick="openLibraryModal()" class="admin-only hidden btn-theme-primary font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2 self-start">
+                        <i class="fa-solid fa-file-circle-plus"></i> Ajouter un Document / Lien
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="libSearchInput" oninput="renderLibrary()" placeholder="Rechercher (ex: ARI, ACR, VSAV, Feu de forêt, GDO...)" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-red-600 outline-none text-sm font-medium">
+                    </div>
+                    <select id="libCategorySelect" onchange="renderLibrary()" class="px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-theme-navy outline-none">
+                        <option value="all">Toutes catégories</option>
+                        <option value="Incendie">🔥 Incendie</option>
+                        <option value="FDF">🌲 FDF</option>
+                        <option value="Secours à Personne">🚑 Secours à Personne</option>
+                        <option value="Secours Routier">🚗 Secours Routier</option>
+                        <option value="Opérations Diverses">⚡ Opérations Diverses</option>
+                        <option value="Règlement & Liens">📘 Règlement / Liens SDIS 81</option>
+                    </select>
+                </div>
+
+                <div id="libraryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: ÉQUIPE, ORGANIGRAMME & RÉUNIONS ==================== -->
+        <section id="tab-team" class="tab-panel hidden fade-in space-y-8">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="font-display font-extrabold text-2xl text-theme-navy flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap text-theme-primary"></i> Organigramme de l'Équipe
+                        </h2>
+                        <p class="text-sm text-slate-500">Organisation hiérarchique et fonctions opérationnelles.</p>
+                    </div>
+                    <button onclick="openDocUploadModal('organigramme')" class="admin-only hidden btn-theme-primary font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+                        <i class="fa-solid fa-upload"></i> Importer Organigramme (JPG/PNG/PDF)
+                    </button>
+                </div>
+                <div id="orgChartBox"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-theme-navy text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="btn-theme-primary text-xs font-extrabold px-3 py-1 rounded-full uppercase">Prochaine Réunion</span>
+                            <button onclick="openEditMeetingModal()" class="admin-only hidden bg-white/15 hover:bg-white/25 text-xs font-bold px-3 py-1.5 rounded-xl">
+                                <i class="fa-solid fa-pen"></i> Modifier
+                            </button>
+                        </div>
+                        <h3 id="teamMeetingTitle" class="font-display font-extrabold text-xl mb-2"></h3>
+                        <div class="space-y-2 text-sm text-slate-200 mb-4">
+                            <p><i class="fa-regular fa-calendar text-theme-accent w-5"></i> <strong id="teamMeetingDate"></strong></p>
+                            <p><i class="fa-solid fa-location-dot text-theme-accent w-5"></i> <span id="teamMeetingLocation"></span></p>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-4">
+                            <p class="text-xs font-extrabold uppercase text-theme-accent mb-2">Ordre du jour :</p>
+                            <p id="teamMeetingAgenda" class="text-sm text-slate-100 whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-theme-navy flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-check text-emerald-600"></i> Comptes Rendus (Pour les Absents)
+                            </h3>
+                            <p class="text-xs text-slate-500">Résumé des réunions passées et pièces jointes.</p>
+                        </div>
+                        <button onclick="openAddReportModal()" class="admin-only hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> Ajouter un CR
+                        </button>
+                    </div>
+                    <div id="reportsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-theme-navy text-slate-300 text-xs py-5 px-4 mt-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="footerBrandText">CSP Albi • SDIS 81 — Portail d'Équipe</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Code Admin par défaut : <strong class="text-white">1818</strong></span>
+                <button onclick="resetAllData()" class="text-slate-400 hover:text-white underline">Réinitialiser démo</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== UNIVERSAL VIEWER MODAL ==================== -->
+    <div id="viewerModal" class="fixed inset-0 bg-black/85 z-50 hidden flex flex-col">
+        <div class="bg-theme-navy text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
+            <div class="flex items-center gap-3 min-w-0">
+                <i class="fa-solid fa-file-lines text-theme-accent"></i>
+                <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">Document</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnZoomOut" onclick="changeZoom(-0.2)" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <span id="zoomLabel" class="text-xs font-mono w-12 text-center">100%</span>
+                <button id="btnZoomIn" onclick="changeZoom(0.2)" class="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-xs font-bold"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <a id="viewerDownloadBtn" href="#" download="document" class="px-3 py-2 bg-theme-accent text-slate-900 rounded-lg text-xs font-extrabold">
+                    <i class="fa-solid fa-download"></i>
+                </a>
+                <button onclick="closeViewer()" class="p-2 btn-theme-primary rounded-lg text-white font-bold ml-1">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+        <div id="viewerCanvas" class="flex-grow overflow-auto flex items-center justify-center p-4"></div>
+    </div>
+
+    <!-- ==================== GENERIC MODAL ==================== -->
+    <div id="appModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div id="appModalBox" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl my-8 fade-in"></div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        function makeSampleImage(title, subtitle, rows, accent = '#D91E2A') {
+            const rowsMarkup = rows.map((r, i) => `
+                <rect x="40" y="${150 + i * 52}" width="720" height="42" rx="8" fill="${i % 2 === 0 ? '#F8FAFC' : '#EFF6FF'}" stroke="#CBD5E1"/>
+                <text x="60" y="${176 + i * 52}" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0F1E36">${r.c1}</text>
+                <text x="320" y="${176 + i * 52}" font-family="Arial, sans-serif" font-size="15" fill="#334155">${r.c2}</text>
+                <text x="590" y="${176 + i * 52}" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="${accent}">${r.c3}</text>
+            `).join('');
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${180 + rows.length * 52}" viewBox="0 0 800 ${180 + rows.length * 52}">
+                <rect width="100%" height="100%" fill="#FFFFFF"/>
+                <rect width="800" height="110" fill="#0F1E36"/>
+                <rect y="104" width="800" height="6" fill="#F59E0B"/>
+                <text x="40" y="52" font-family="Arial, sans-serif" font-size="25" font-weight="bold" fill="#FFFFFF">${title}</text>
+                <text x="40" y="82" font-family="Arial, sans-serif" font-size="15" fill="#F59E0B">${subtitle}</text>
+                ${rowsMarkup}
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const INITIAL_DATA = {
+            adminPin: "1818",
+            theme: {
+                title: "CSP ALBI • ÉQUIPE 3",
+                badge: "SDIS 81",
+                slogan: "« Les Costauds de la Cathédrale » • Portail d'Équipe",
+                logoType: "occitan",
+                customLogo: null,
+                primary: "#D91E2A",
+                primaryDark: "#991B1B",
+                navy: "#0F1E36",
+                navyLight: "#1B3154",
+                accent: "#F59E0B"
+            },
+            flashAlert: "Pensez à vérifier vos bouteilles ARI et vos gants de feu avant la manœuvre de samedi matin !",
+            poll: {
+                question: "Menu du prochain repas de garde de samedi midi ?",
+                options: [
+                    { id: "p1", text: "🥩 Entrecôte grillée & frites maison", votes: 7 },
+                    { id: "p2", text: "🥘 Cassoulet traditionnel du Tarn", votes: 5 },
+                    { id: "p3", text: "🍝 Lasagnes bolognaise + Tiramisu", votes: 4 }
+                ]
+            },
+            phones: [
+                { id: "ph1", label: "Standard CSP Albi", desc: "Poste de garde / Chef de garde", number: "05 63 48 18 18", priority: true },
+                { id: "ph2", label: "CODIS 81 (Salle Opé)", desc: "Ligne directe opérationnelle", number: "05 63 77 35 18", priority: false },
+                { id: "ph3", label: "Chef d'Équipe 3 (Adj Laurent)", desc: "Remplacements & Astreintes", number: "06 12 34 56 78", priority: false },
+                { id: "ph4", label: "Amicale des Pompiers d'Albi", desc: "Foyer & Calendriers", number: "Poste interne 412", priority: false }
+            ],
+            plannings: [
+                {
+                    id: "pl1",
+                    title: "Planning de Garde — Équipe 3 (Cycle en cours)",
+                    category: "garde",
+                    period: "CSP Albi • Gardes & Astreintes",
+                    updatedAt: "Diffusé par l'encadrement",
+                    fileType: "image/svg+xml",
+                    dataUrl: makeSampleImage(
+                        "CSP ALBI • PLANNING DE GARDE ÉQUIPE 3",
+                        "Gardes Postées & Astreintes • SDIS 81",
+                        [
+                            { c1: "Samedi 04 & Dimanche 05", c2: "Garde 24h • FPT / VSAV 1", c3: "Équipe Complète" },
+                            { c1: "Mercredi 08 (Nuit)", c2: "Garde Nuit • 19h00 - 07h00", c3: "Groupe A" },
+                            { c1: "Samedi 11 & Dimanche 12", c2: "Astreinte Départementale", c3: "Groupe B" },
+                            { c1: "Samedi 25 & Dimanche 26", c2: "Garde 24h • Manœuvre Dimanche", c3: "Équipe Complète" }
+                        ]
+                    )
+                },
+                {
+                    id: "pl2",
+                    title: "Calendrier Formations Départementales SDIS 81",
+                    category: "sdis81",
+                    period: "Groupement Nord / Plateau Technique Albi",
+                    updatedAt: "Diffusion DDSIS 81",
+                    fileType: "image/svg+xml",
+                    dataUrl: makeSampleImage(
+                        "SDIS 81 • FORMATIONS DÉPARTEMENTALES",
+                        "Stages & Recyclages • CSP Albi",
+                        [
+                            { c1: "FDE Chef d'Agrès 1 Équipe", c2: "10 au 14 Février • EDIS Albi", c3: "2 places Éq.3" },
+                            { c1: "Stage COD 1 (Conduite Engins)", c2: "03 au 07 Mars • CSP Albi", c3: "Inscriptions ouvertes" },
+                            { c1: "Recyclage Secours Routier", c2: "18 & 19 Mars • Plateau Tech.", c3: "Obligatoire" },
+                            { c1: "FDF 1 (Feux de Forêts)", c2: "07 au 11 Avril • Tarn Sud", c3: "Pré-requis validés" }
+                        ],
+                        "#0284C7"
+                    )
+                }
+            ],
+            manoeuvres: [
+                {
+                    id: "m1",
+                    title: "Feu d'habitation R+2 avec sauvetage par échelle à coulisse",
+                    date: "Samedi prochain • 08h30 - 12h00",
+                    location: "Tour de manœuvre — CSP Albi",
+                    details: "Tenue de feu complète + ARI + ceinturon. Révision des binômes d'attaque et établissement LDV 500.",
+                    going: ["Sgt-Chef Marc", "Cpl Julien", "Sap. Thomas", "Sap. Léa"],
+                    attachment: null
+                },
+                {
+                    id: "m2",
+                    title: "Secours Routier : Véhicule léger sur le toit",
+                    date: "Dimanche 26 • 09h00 - 12h00",
+                    location: "Zone Industrielle Jarlard (Albi)",
+                    details: "Tenue SPF1 + casque F2 + gants techniques. Mise en œuvre du matériel électroportatif du VSR.",
+                    going: ["Adj Laurent", "Cpl Sophie"],
+                    attachment: null
+                }
+            ],
+            fmas: [
+                {
+                    id: "f1",
+                    title: "FMA Incendie — Caisson d'observation & phénomènes thermiques",
+                    date: "Jeudi 16 • 14h00 - 18h00",
+                    location: "Plateau Technique SDIS 81 (Albi)",
+                    details: "Cagoule propre obligatoire, rasage impeccable pour étanchéité masque ARI."
+                },
+                {
+                    id: "f2",
+                    title: "FMA Secours à Personne — Bilan traumatique & DSA",
+                    date: "Samedi 01 • 08h30 - 12h30",
+                    location: "Salle de cours CSP Albi",
+                    details: "Révision des protocoles PSE1/PSE2 et manipulation matelas coquille."
+                }
+            ],
+            mealDoc: {
+                title: "Tableau des Tours de Popote — Équipe 3",
+                fileType: "image/svg+xml",
+                dataUrl: makeSampleImage(
+                    "POPOTE ÉQUIPE 3 • TOURS DE REPAS",
+                    "« Qui fait la cuisine ne fait pas la vaisselle ! »",
+                    [
+                        { c1: "Garde #1 (Samedi)", c2: "Chef : Cpl Julien & Sap. Thomas", c3: "Budget : 8€ / pers" },
+                        { c1: "Garde #2 (Mercredi)", c2: "Chef : Sgt-Chef Marc & Sap. Léa", c3: "Spécialité Tarn" },
+                        { c1: "Garde #3 (Samedi)", c2: "Chef : Cch Nicolas & Cpl Sophie", c3: "Grillades" },
+                        { c1: "Garde #4 (Dimanche)", c2: "Chef : Adj Laurent & Sap. Maxime", c3: "Desserts maison" }
+                    ],
+                    "#D97706"
+                ),
+                notes: "Rappel : Prévenir le cuistot de garde avant 17h la veille si vous êtes absent au repas."
+            },
+            birthdays: [
+                { id: "b1", name: "Caporal Julien M.", date: "12 du mois", thisMonth: true, wishes: 9 },
+                { id: "b2", name: "Sapeur Léa R.", date: "24 du mois", thisMonth: true, wishes: 14 },
+                { id: "b3", name: "Sergent-Chef Marc V.", date: "08 du mois prochain", thisMonth: false, wishes: 3 }
+            ],
+            cohesionEvents: [
+                { id: "ce1", title: "Tournoi de Pétanque Inter-Équipes", date: "Vendredi 21 à 18h30", desc: "Boulodrome d'Albi suivi d'une grillade à l'amicale." },
+                { id: "ce2", title: "Footing Cohésion Bords du Tarn", date: "Dimanche matin 08h30", desc: "Départ caserne, allure cool pour tout le monde." }
+            ],
+            quotes: [
+                {
+                    id: "q1",
+                    text: "« Chef, j'ai bien mis le gyrophare bleu, mais pourquoi le camion fait pas pin-pon ? — Parce que t'es dans ton Kangoo perso Julien ! »",
+                    author: "Cpl Julien (un dimanche à 06h00)",
+                    context: "Parking du CSP Albi",
+                    likes: 18
+                },
+                {
+                    id: "q2",
+                    text: "« Non mais le feu était déjà presque éteint quand on est arrivés, on a juste arrosé pour la photo ! »",
+                    author: "Cch Nicolas",
+                    context: "Feu de broussailles",
+                    likes: 12
+                }
+            ],
+            library: [
+                {
+                    id: "l1",
+                    title: "Fiche Réflexe — Prise en charge Arrêt Cardio-Respiratoire (ACR)",
+                    category: "Secours à Personne",
+                    desc: "Algorithme réanimation adulte, pose DSA, oxygénothérapie et bilan au CRRA 15 / CODIS 81.",
+                    type: "image/svg+xml",
+                    dataUrl: makeSampleImage(
+                        "FICHE RÉFLEXE VSAV • ACR ADULTE",
+                        "Protocole Secours à Personne • SDIS 81",
+                        [
+                            { c1: "1. Protection & Bilan", c2: "Absence conscience + ventilation (<10 sec)", c3: "Alerte CODIS / 15" },
+                            { c1: "2. Massage Cardiaque", c2: "30 compressions thoraciques (100-120/min)", c3: "Sans interruption" },
+                            { c1: "3. Défibrillation (DSA)", c2: "Pose électrodes + analyse", c3: "Choc si indiqué" },
+                            { c1: "4. Ventilation & O2", c2: "2 insufflations BAVU + O2 15 L/min", c3: "Relais toutes les 2 min" }
+                        ],
+                        "#059669"
+                    )
+                },
+                {
+                    id: "l2",
+                    title: "Guides de Doctrine Opérationnelle (GDO / GTO) Incendie",
+                    category: "Incendie",
+                    desc: "Accès officiel aux guides nationaux : incendie, lecture du feu, ARI, établissements.",
+                    type: "link",
+                    url: "https://www.interieur.gouv.fr/Le-ministere/Securite-civile/Documentation-technique/Les-guides-de-doctrine-et-techniques-operationnelles"
+                },
+                {
+                    id: "l3",
+                    title: "Fiche Réflexe FDF — Sécurité & Auto-protection CCF",
+                    category: "FDF",
+                    desc: "Conduite à tenir en feux de forêts : règles LACES, manœuvre d'auto-protection et engagement CCF.",
+                    type: "image/svg+xml",
+                    dataUrl: makeSampleImage(
+                        "FICHE RÉFLEXE FDF • SÉCURITÉ CCF",
+                        "Feux de Forêts & Espaces Naturels • SDIS 81",
+                        [
+                            { c1: "1. Règle LACES", c2: "Guetteur, Communication, Échappatoire, Zone sûre", c3: "Priorité absolue" },
+                            { c1: "2. Équipements EPI", c2: "Tenue FDF fermée, casque F2, lunettes, cagoule", c3: "Contrôle chef agrès" },
+                            { c1: "3. Réserve Eau CCF", c2: "Conserver 500 L minimum pour auto-protection", c3: "Intouchable" },
+                            { c1: "4. Liaison Radio", c2: "Veille canal tactique FDF & point de situation", c3: "CODIS / Chef Groupe" }
+                        ],
+                        "#15803D"
+                    )
+                },
+                {
+                    id: "l4",
+                    title: "Portail Intranet & Webmail SDIS 81",
+                    category: "Règlement & Liens",
+                    desc: "Accès direct aux notes de service départementales et gestion du temps.",
+                    type: "link",
+                    url: "https://www.sdis81.fr"
+                }
+            ],
+            organigramme: {
+                title: "Organigramme Officiel — CSP Albi • Équipe 3",
+                updatedAt: "Saison en cours",
+                fileType: "image/svg+xml",
+                dataUrl: makeSampleImage(
+                    "ORGANIGRAMME • ÉQUIPE 3 CSP ALBI",
+                    "Commandement & Répartition Opérationnelle",
+                    [
+                        { c1: "Chef d'Équipe", c2: "Adjudant Laurent B.", c3: "Chef d'Agrès Tout Engin" },
+                        { c1: "Adjoint Chef d'Équipe", c2: "Sergent-Chef Marc V.", c3: "Référent Incendie / ARI" },
+                        { c1: "Chefs d'Agrès 1 Équipe", c2: "Sgt-Chef Marc • Cpl-Chef Nicolas", c3: "VSAV / VTU / CCF" },
+                        { c1: "Conducteurs & Équipiers", c2: "Cpl Julien • Cpl Sophie • Sap. Thomas • Sap. Léa", c3: "Équipe 3 Albi" }
+                    ],
+                    "#D91E2A"
+                )
+            },
+            nextMeeting: {
+                title: "Réunion Trimestrielle d'Équipe & Préparation Manœuvres",
+                date: "Vendredi 28 à 19h00",
+                location: "Salle de réunion / Foyer CSP Albi",
+                agenda: "1. Bilan opérationnel du trimestre\n2. Organisation des gardes et remplacements\n3. Préparation Sainte-Barbe & tournoi sportif\n4. Questions diverses"
+            },
+            reports: [
+                {
+                    id: "r1",
+                    title: "CR Réunion d'Équipe — Bilan & Consignes EPI",
+                    date: "15 Novembre",
+                    summary: "• Rappel sur le nettoyage systématique des VSAV après chaque intervention.\n• Validation des binômes de manœuvre pour le semestre.\n• Commande des nouveaux polos d'équipe validée.",
+                    attachment: null
+                }
+            ]
+        };
+
+        let state = {};
+        let isAdmin = false;
+        let planFilter = 'all';
+        let currentZoom = 1;
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem('csp_albi_portail_v3');
+                if (raw) {
+                    state = JSON.parse(raw);
+                    if (Array.isArray(state.library)) {
+                        let migrated = false;
+                        state.library.forEach(item => {
+                            if (item.category === 'Incendie & ARI') {
+                                item.category = 'Incendie';
+                                migrated = true;
+                            }
+                        });
+                        if (!state.library.some(item => item.category === 'FDF')) {
+                            const sampleFdf = INITIAL_DATA.library.find(item => item.category === 'FDF');
+                            if (sampleFdf) {
+                                state.library.splice(1, 0, JSON.parse(JSON.stringify(sampleFdf)));
+                                migrated = true;
+                            }
+                        }
+                        if (migrated) saveData();
+                    }
+                } else {
+                    state = JSON.parse(JSON.stringify(INITIAL_DATA));
+                    saveData();
+                }
+            } catch (err) {
+                state = JSON.parse(JSON.stringify(INITIAL_DATA));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('csp_albi_portail_v3', JSON.stringify(state));
+            } catch (err) {
+                toast("Stockage plein (fichier trop lourd). Exportez une sauvegarde JSON.", "error");
+            }
+        }
+
+        function resetAllData() {
+            state = JSON.parse(JSON.stringify(INITIAL_DATA));
+            saveData();
+            renderAll();
+            toast("Données de démonstration restaurées.");
+        }
+
+        function toast(msg, type = 'success') {
+            const box = document.getElementById('toastBox');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+            el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto fade-in`;
+            el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span>${msg}</span>`;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(html) {
+            document.getElementById('appModalBox').innerHTML = html;
+            document.getElementById('appModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('appModal').classList.add('hidden');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const panel = document.getElementById('tab-' + tabId);
+            if (panel) panel.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('btn-theme-primary', 'shadow');
+                    btn.classList.remove('text-slate-200', 'hover:bg-white/10');
+                } else {
+                    btn.classList.remove('btn-theme-primary', 'shadow');
+                    btn.classList.add('text-slate-200', 'hover:bg-white/10');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== ADMIN AUTH ====================
+        function handleAdminClick() {
+            if (isAdmin) {
+                lockAdmin();
+                return;
+            }
+            openModal(`
+                <div class="text-center mb-5">
+                    <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3 class="font-display font-extrabold text-xl text-slate-900">Accès Administrateur</h3>
+                    <p class="text-xs text-slate-500 mt-1">Entrez le code PIN Encadrement (Défaut : <strong>1818</strong>)</p>
+                </div>
+                <input type="password" id="pinField" maxlength="10" placeholder="••••" class="w-full text-center text-2xl tracking-[0.4em] font-extrabold py-3 rounded-xl border-2 border-slate-300 focus:border-red-600 outline-none mb-4" onkeyup="if(event.key==='Enter') checkPin()">
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Annuler</button>
+                    <button onclick="checkPin()" class="flex-1 py-2.5 rounded-xl btn-theme-primary font-bold text-sm shadow">Déverrouiller</button>
+                </div>
+            `);
+            setTimeout(() => document.getElementById('pinField').focus(), 80);
+        }
+
+        function checkPin() {
+            const val = document.getElementById('pinField').value.trim();
+            if (val === state.adminPin) {
+                isAdmin = true;
+                closeModal();
+                refreshAdminState();
+                toast("Mode Administrateur déverrouillé !");
+            } else {
+                toast("Code PIN incorrect.", "error");
+                document.getElementById('pinField').value = '';
+            }
+        }
+
+        function lockAdmin() {
+            isAdmin = false;
+            refreshAdminState();
+            toast("Mode Administrateur verrouillé.", "info");
+        }
+
+        function refreshAdminState() {
+            const bar = document.getElementById('adminBar');
+            const icon = document.getElementById('adminBtnIcon');
+            const txt = document.getElementById('adminBtnText');
+            const btn = document.getElementById('btnAdminToggle');
+
+            if (isAdmin) {
+                bar.classList.remove('hidden');
+                icon.className = 'fa-solid fa-unlock';
+                txt.textContent = 'Admin (ON)';
+                btn.style.backgroundColor = '#059669';
+            } else {
+                bar.classList.add('hidden');
+                icon.className = 'fa-solid fa-lock';
+                txt.textContent = 'Admin';
+                btn.style.backgroundColor = state.theme.primary;
+            }
+            renderAll();
+        }
+
+        // ==================== THEME & BRANDING ====================
+        function applyTheme() {
+            const t = state.theme;
+            const root = document.documentElement;
+            root.style.setProperty('--theme-primary', t.primary);
+            root.style.setProperty('--theme-primary-dark', t.primaryDark || t.primary);
+            root.style.setProperty('--theme-navy', t.navy);
+            root.style.setProperty('--theme-navy-light', t.navyLight || t.navy);
+            root.style.setProperty('--theme-accent', t.accent);
+
+            document.getElementById('headerTitle').textContent = t.title;
+            const badge = document.getElementById('headerBadge');
+            if (t.badge) {
+                badge.textContent = t.badge;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            document.getElementById('headerSlogan').textContent = t.slogan;
+            document.getElementById('footerBrandText').textContent = `${t.title} ${t.badge ? '• ' + t.badge : ''} — Portail d'Équipe`;
+
+            const logoBox = document.getElementById('headerLogoBox');
+            if (t.logoType === 'custom' && t.customLogo) {
+                logoBox.innerHTML = `<img src="${t.customLogo}" alt="Logo" class="w-full h-full object-cover">`;
+            } else if (t.logoType === 'helmet') {
+                logoBox.innerHTML = `<i class="fa-solid fa-helmet-safety text-2xl" style="color: var(--theme-accent);"></i>`;
+            } else if (t.logoType === 'flame') {
+                logoBox.innerHTML = `<i class="fa-solid fa-fire-flame-curved text-2xl" style="color: var(--theme-accent);"></i>`;
+            } else if (t.logoType === 'shield') {
+                logoBox.innerHTML = `<i class="fa-solid fa-shield-halved text-2xl" style="color: var(--theme-accent);"></i>`;
+            } else {
+                logoBox.innerHTML = `<svg class="w-7 h-7" style="color: var(--theme-accent);" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14 5L12 7L10 5L12 2ZM22 12L19 14L17 12L19 10L22 12ZM12 22L10 19L12 17L14 19L12 22ZM2 12L5 10L7 12L5 14L2 12ZM12 7L14.5 9.5L17 12L14.5 14.5L12 17L9.5 14.5L7 12L9.5 9.5L12 7ZM12 9.8L9.8 12L12 14.2L14.2 12L12 9.8Z"/></svg>`;
+            }
+        }
+
+        function openCustomizeModal() {
+            const t = state.theme;
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-red-600"></i> Personnaliser l'Application
+                    </h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="space-y-4 max-h-[72vh] overflow-y-auto pr-1">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <p class="text-xs font-extrabold uppercase text-slate-700">1. En-tête & Textes</p>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nom de la Caserne / Équipe</label>
+                            <input id="cTitle" value="${t.title}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Badge</label>
+                                <input id="cBadge" value="${t.badge || ''}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Slogan / Sous-titre</label>
+                                <input id="cSlogan" value="${t.slogan}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <p class="text-xs font-extrabold uppercase text-slate-700">2. Logo ou Écusson</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button type="button" onclick="pickLogo('occitan', this)" class="logo-opt p-2 rounded-xl border ${t.logoType==='occitan'?'border-red-600 bg-red-50':'border-slate-200 bg-white'} text-xs font-bold">✝️ Occitanie</button>
+                            <button type="button" onclick="pickLogo('helmet', this)" class="logo-opt p-2 rounded-xl border ${t.logoType==='helmet'?'border-red-600 bg-red-50':'border-slate-200 bg-white'} text-xs font-bold">🪖 Casque</button>
+                            <button type="button" onclick="pickLogo('flame', this)" class="logo-opt p-2 rounded-xl border ${t.logoType==='flame'?'border-red-600 bg-red-50':'border-slate-200 bg-white'} text-xs font-bold">🔥 Flamme</button>
+                            <button type="button" onclick="pickLogo('shield', this)" class="logo-opt p-2 rounded-xl border ${t.logoType==='shield'?'border-red-600 bg-red-50':'border-slate-200 bg-white'} text-xs font-bold">🛡️ Écusson</button>
+                        </div>
+                        <input type="hidden" id="cLogoType" value="${t.logoType}">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ou importer votre écusson (JPG, PNG, SVG) :</label>
+                            <input type="file" id="cLogoFile" accept="image/*" class="w-full text-xs">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <p class="text-xs font-extrabold uppercase text-slate-700">3. Thèmes Prédéfinis & Couleurs</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="setPresetColors('#D91E2A','#991B1B','#0F1E36','#1B3154','#F59E0B')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0F1E36] text-white border-b-2 border-[#D91E2A]">🚒 Albi Classique</button>
+                            <button type="button" onclick="setPresetColors('#B91C1C','#7F1D1D','#450A0A','#7F1D1D','#FACC15')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#450A0A] text-[#FACC15]">💛 Sang & Or</button>
+                            <button type="button" onclick="setPresetColors('#EA580C','#C2410C','#1E293B','#334155','#38BDF8')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#1E293B] text-[#38BDF8]">🌙 Garde de Nuit</button>
+                            <button type="button" onclick="setPresetColors('#15803D','#166534','#052E16','#14532D','#FBBF24')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#052E16] text-[#FBBF24]">🌲 Feux de Forêts</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Couleur Action</label>
+                                <input type="color" id="cPrimary" value="${t.primary}" class="w-full h-9 rounded cursor-pointer border border-slate-300">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Fond En-tête</label>
+                                <input type="color" id="cNavy" value="${t.navy}" class="w-full h-9 rounded cursor-pointer border border-slate-300">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-600 mb-1">Couleur Accent</label>
+                                <input type="color" id="cAccent" value="${t.accent}" class="w-full h-9 rounded cursor-pointer border border-slate-300">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Annuler</button>
+                    <button onclick="saveCustomTheme()" class="flex-1 py-2.5 rounded-xl btn-theme-primary text-xs font-bold shadow">Appliquer</button>
+                </div>
+            `);
+        }
+
+        function pickLogo(type, btn) {
+            document.getElementById('cLogoType').value = type;
+            document.querySelectorAll('.logo-opt').forEach(b => {
+                b.classList.remove('border-red-600', 'bg-red-50');
+                b.classList.add('border-slate-200', 'bg-white');
+            });
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-red-600', 'bg-red-50');
+        }
+
+        function setPresetColors(primary, primaryDark, navy, navyLight, accent) {
+            document.getElementById('cPrimary').value = primary;
+            document.getElementById('cNavy').value = navy;
+            document.getElementById('cAccent').value = accent;
+            document.getElementById('cPrimary').dataset.dark = primaryDark;
+            document.getElementById('cNavy').dataset.light = navyLight;
+        }
+
+        async function saveCustomTheme() {
+            const pInput = document.getElementById('cPrimary');
+            const nInput = document.getElementById('cNavy');
+            let logoType = document.getElementById('cLogoType').value;
+            let customLogo = state.theme.customLogo;
+
+            const fileInput = document.getElementById('cLogoFile');
+            if (fileInput.files && fileInput.files[0]) {
+                const fileObj = await readFile(fileInput.files[0]);
+                customLogo = fileObj.dataUrl;
+                logoType = 'custom';
+            }
+
+            state.theme = {
+                title: document.getElementById('cTitle').value.trim() || "CSP ALBI • ÉQUIPE 3",
+                badge: document.getElementById('cBadge').value.trim(),
+                slogan: document.getElementById('cSlogan').value.trim(),
+                logoType,
+                customLogo,
+                primary: pInput.value,
+                primaryDark: pInput.dataset.dark || pInput.value,
+                navy: nInput.value,
+                navyLight: nInput.dataset.light || nInput.value,
+                accent: document.getElementById('cAccent').value
+            };
+
+            saveData();
+            closeModal();
+            refreshAdminState();
+            toast("Personnalisation appliquée !");
+        }
+
+        // ==================== SECURITY & BACKUP MODAL ====================
+        function openSecurityModal() {
+            openModal(`
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">Code PIN & Sauvegarde</h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Modifier le Code PIN Administrateur</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="newAdminPin" value="${state.adminPin}" maxlength="10" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono font-bold">
+                            <button onclick="updatePin()" class="px-3.5 py-2 btn-theme-navy rounded-lg text-xs font-bold">Enregistrer</button>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200 space-y-2">
+                        <p class="text-xs font-bold text-slate-800">Exporter / Importer les données (JSON) :</p>
+                        <button onclick="exportBackup()" class="w-full py-2 bg-blue-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i> Télécharger la sauvegarde (.json)
+                        </button>
+                        <label class="w-full py-2 bg-white border border-blue-300 text-blue-700 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer hover:bg-blue-100">
+                            <i class="fa-solid fa-upload"></i> Restaurer une sauvegarde (.json)
+                            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            `);
+        }
+
+        function updatePin() {
+            const val = document.getElementById('newAdminPin').value.trim();
+            if (val.length < 4) {
+                toast("Le code PIN doit contenir au moins 4 caractères.", "error");
+                return;
+            }
+            state.adminPin = val;
+            saveData();
+            toast("Code PIN mis à jour : " + val);
+        }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `csp_albi_sauvegarde_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackup(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data && data.plannings) {
+                        state = data;
+                        saveData();
+                        closeModal();
+                        refreshAdminState();
+                        toast("Sauvegarde restaurée avec succès !");
+                    }
+                } catch (err) {
+                    toast("Fichier invalide.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== RENDERING ====================
+        function renderAll() {
+            applyTheme();
+            renderAccueil();
+            renderPlannings();
+            renderOps();
+            renderCohesion();
+            renderLibrary();
+            renderTeam();
+            document.querySelectorAll('.admin-only').forEach(el => {
+                el.classList.toggle('hidden', !isAdmin);
+            });
+        }
+
+        function renderAccueil() {
+            document.getElementById('dashFlashText').textContent = state.flashAlert;
+
+            const latestPlan = state.plannings[0];
+            const nextMan = state.manoeuvres[0];
+            const nextFma = state.fmas[0];
+
+            document.getElementById('dashSummaryCards').innerHTML = `
+                <div onclick="switchTab('plannings')" class="bg-white hover:border-red-500 border border-slate-200 rounded-2xl p-4 shadow-sm cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check"></i></span>
+                        <span class="text-[11px] font-bold text-slate-400 group-hover:text-red-600">Ouvrir →</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Dernier Planning</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${latestPlan ? latestPlan.title : 'Aucun planning'}</p>
+                    <p class="text-xs text-slate-500 mt-1">${latestPlan ? latestPlan.period : 'À importer'}</p>
+                </div>
+
+                <div onclick="switchTab('ops')" class="bg-white hover:border-red-500 border border-slate-200 rounded-2xl p-4 shadow-sm cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center p-1.5">
+                            <svg class="w-full h-full" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 45C16 28 27 17 42 17C56 17 65 27 66 42L71 48C72 50 70 52 67 52H14C12 52 11 49 13 47L16 45Z" fill="#DC2626"/>
+                                <path d="M32 18C34 12 46 12 50 18L53 31H29L32 18Z" fill="#F59E0B"/>
+                                <path d="M38 30C47 28 58 30 64 35L62 46C55 44 45 44 37 46L38 30Z" fill="#FBBF24"/>
+                            </svg>
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-400 group-hover:text-red-600">Détails →</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Prochaine Manœuvre</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${nextMan ? nextMan.title : 'Aucune prévue'}</p>
+                    <p class="text-xs text-red-600 font-bold mt-1">${nextMan ? nextMan.date : ''}</p>
+                </div>
+
+                <div onclick="switchTab('ops')" class="bg-white hover:border-red-500 border border-slate-200 rounded-2xl p-4 shadow-sm cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center p-1.5">
+                            <svg class="w-full h-full" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="20" y="34" width="34" height="14" rx="3" transform="rotate(-18 20 34)" fill="#0F1E36"/>
+                                <path d="M30 46L27 60H35L37 45" fill="#DC2626"/>
+                                <rect x="50" y="24" width="13" height="16" rx="2" transform="rotate(-18 50 24)" fill="#DC2626"/>
+                                <path d="M64 25L104 9" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/>
+                                <path d="M66 31L106 25" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-400 group-hover:text-red-600">Calendrier →</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Prochaine FMA</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${nextFma ? nextFma.title : 'Aucune FMA'}</p>
+                    <p class="text-xs text-sky-600 font-bold mt-1">${nextFma ? nextFma.date : ''}</p>
+                </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Prochaine Manœuvre</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${nextMan ? nextMan.title : 'Aucune prévue'}</p>
+                    <p class="text-xs text-red-600 font-bold mt-1">${nextMan ? nextMan.date : ''}</p>
+                </div>
+
+                <div onclick="switchTab('ops')" class="bg-white hover:border-red-500 border border-slate-200 rounded-2xl p-4 shadow-sm cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-graduation-cap"></i></span>
+                        <span class="text-[11px] font-bold text-slate-400 group-hover:text-red-600">Calendrier →</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Prochaine FMA</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${nextFma ? nextFma.title : 'Aucune FMA'}</p>
+                    <p class="text-xs text-blue-600 font-bold mt-1">${nextFma ? nextFma.date : ''}</p>
+                </div>
+
+                <div onclick="switchTab('cohesion')" class="bg-white hover:border-red-500 border border-slate-200 rounded-2xl p-4 shadow-sm cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-utensils"></i></span>
+                        <span class="text-[11px] font-bold text-slate-400 group-hover:text-red-600">Popote →</span>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Repas de Garde</p>
+                    <p class="font-extrabold text-slate-900 text-sm mt-0.5 truncate">${state.mealDoc.title}</p>
+                    <p class="text-xs text-emerald-600 font-bold mt-1">Tours de repas à jour</p>
+                </div>
+            `;
+
+            const topQ = state.quotes[0];
+            if (topQ) {
+                document.getElementById('dashQuoteText').textContent = topQ.text;
+                document.getElementById('dashQuoteAuthor').textContent = topQ.author;
+                document.getElementById('dashQuoteContext').textContent = topQ.context || 'CSP Albi';
+                document.getElementById('dashQuoteLikes').textContent = topQ.likes;
+            }
+
+            document.getElementById('dashPollQuestion').textContent = state.poll.question;
+            const totalVotes = state.poll.options.reduce((sum, o) => sum + o.votes, 0);
+            document.getElementById('dashPollTotal').textContent = `${totalVotes} vote${totalVotes > 1 ? 's' : ''}`;
+            document.getElementById('dashPollOptions').innerHTML = state.poll.options.map(o => {
+                const pct = totalVotes > 0 ? Math.round((o.votes / totalVotes) * 100) : 0;
+                return `
+                    <button onclick="votePoll('${o.id}')" class="w-full text-left bg-white/10 hover:bg-white/20 rounded-xl p-2.5 relative overflow-hidden transition border border-white/10">
+                        <div class="absolute inset-y-0 left-0 bg-amber-400/25 transition-all duration-300" style="width: ${pct}%"></div>
+                        <div class="relative flex items-center justify-between text-xs sm:text-sm font-bold">
+                            <span>${o.text}</span>
+                            <span class="text-theme-accent ml-2">${pct}% (${o.votes})</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const monthBdays = state.birthdays.filter(b => b.thisMonth);
+            document.getElementById('dashBirthdaysList').innerHTML = monthBdays.length ? monthBdays.map(b => `
+                <div class="flex items-center justify-between bg-pink-50/70 border border-pink-100 rounded-xl px-3.5 py-2.5">
+                    <div>
+                        <p class="font-bold text-sm text-slate-900">${b.name}</p>
+                        <p class="text-xs text-pink-600 font-semibold"><i class="fa-regular fa-calendar mr-1"></i>Le ${b.date}</p>
+                    </div>
+                    <button onclick="wishBirthday('${b.id}')" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        🎂 Bon anniv' <span class="bg-white/20 px-1.5 py-0.5 rounded-md">${b.wishes}</span>
+                    </button>
+                </div>
+            `).join('') : `<p class="text-xs text-slate-400 italic">Aucun anniversaire enregistré ce mois-ci.</p>`;
+
+            document.getElementById('dashMeetingBadge').textContent = state.nextMeeting.date;
+            document.getElementById('dashMeetingTitle').textContent = state.nextMeeting.title;
+            document.getElementById('dashMeetingAgenda').textContent = state.nextMeeting.agenda;
+        }
+
+        function setPlanningFilter(cat, btn) {
+            planFilter = cat;
+            document.querySelectorAll('.plan-filter-btn').forEach(b => {
+                b.className = "plan-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200";
+            });
+            btn.className = "plan-filter-btn px-4 py-2 rounded-xl text-xs font-bold btn-theme-navy";
+            renderPlannings();
+        }
+
+        function renderPlannings() {
+            const list = planFilter === 'all' ? state.plannings : state.plannings.filter(p => p.category === planFilter);
+            const grid = document.getElementById('planningsGrid');
+            if (!list.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 border border-dashed border-slate-300">Aucun planning dans cette catégorie.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => {
+                const isPdf = p.fileType && p.fileType.includes('pdf');
+                const badge = p.category === 'sdis81'
+                    ? '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">Formation SDIS 81</span>'
+                    : '<span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700">Planning Garde</span>';
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-slate-100 flex items-start justify-between gap-2">
+                            <div>
+                                ${badge}
+                                <h3 class="font-bold text-base text-slate-900 mt-1.5">${p.title}</h3>
+                                <p class="text-xs text-slate-500">${p.period || ''} • ${p.updatedAt || ''}</p>
+                            </div>
+                            <button onclick="deletePlanning('${p.id}')" class="admin-only hidden text-red-500 hover:bg-red-50 p-2 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="bg-slate-50 p-4 flex-grow flex items-center justify-center min-h-[220px] relative group cursor-pointer" onclick="viewPlanning('${p.id}')">
+                            ${isPdf ? `
+                                <div class="text-center py-6">
+                                    <i class="fa-solid fa-file-pdf text-5xl text-red-600 mb-2"></i>
+                                    <p class="font-bold text-sm text-slate-800">Document PDF</p>
+                                </div>
+                            ` : `<img src="${p.dataUrl}" alt="${p.title}" class="max-h-64 w-auto rounded-lg shadow-sm object-contain">`}
+                        </div>
+                        <div class="p-3 bg-white border-t border-slate-100">
+                            <button onclick="viewPlanning('${p.id}')" class="w-full py-2 rounded-xl btn-theme-navy text-xs font-bold flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass-plus"></i> Ouvrir en plein écran / Zoomer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOps() {
+            const helmetBadgeSvg = `<svg class="w-4 h-4 inline-block mr-1 -mt-0.5" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 45C16 28 27 17 42 17C56 17 65 27 66 42L71 48C72 50 70 52 67 52H14C12 52 11 49 13 47L16 45Z" fill="#DC2626"/><path d="M38 30C47 28 58 30 64 35L62 46C55 44 45 44 37 46L38 30Z" fill="#F59E0B"/></svg>`;
+            const nozzleBadgeSvg = `<svg class="w-4 h-4 inline-block mr-1 -mt-0.5" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="34" width="34" height="14" rx="3" transform="rotate(-18 20 34)" fill="#0F1E36"/><rect x="50" y="24" width="13" height="16" rx="2" transform="rotate(-18 50 24)" fill="#DC2626"/><path d="M64 25L104 9" stroke="#0284C7" stroke-width="6" stroke-linecap="round"/><path d="M66 31L106 25" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+            const manGrid = document.getElementById('manoeuvresGrid');
+            if (!state.manoeuvres.length) {
+                manGrid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 flex flex-col items-center justify-center">
+                        <div class="flex items-center gap-3 opacity-40 mb-2">
+                            <svg class="w-12 h-12" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 45C16 28 27 17 42 17C56 17 65 27 66 42L71 48C72 50 70 52 67 52H14C12 52 11 49 13 47L16 45Z" fill="#DC2626"/><path d="M38 30C47 28 58 30 64 35L62 46C55 44 45 44 37 46L38 30Z" fill="#F59E0B"/></svg>
+                            <svg class="w-14 h-12" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="34" width="34" height="14" rx="3" transform="rotate(-18 20 34)" fill="#0F1E36"/><rect x="50" y="24" width="13" height="16" rx="2" transform="rotate(-18 50 24)" fill="#DC2626"/><path d="M64 25L104 9" stroke="#0284C7" stroke-width="5" stroke-linecap="round"/></svg>
+                        </div>
+                        <p class="text-sm font-bold text-slate-500">Aucune manœuvre enregistrée pour le moment.</p>
+                    </div>
+                `;
+            } else {
+                manGrid.innerHTML = state.manoeuvres.map(m => `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between relative overflow-hidden">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="bg-red-100 text-red-700 text-xs font-extrabold px-3 py-1 rounded-full inline-flex items-center">
+                                    ${helmetBadgeSvg}
+                                    <span>Manœuvre • ${m.date}</span>
+                                </span>
+                                <button onclick="deleteManoeuvre('${m.id}')" class="admin-only hidden text-red-500 hover:bg-red-50 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <h3 class="font-display font-extrabold text-lg text-slate-900 mt-3">${m.title}</h3>
+                            <p class="text-xs font-bold text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-red-600 mr-1.5"></i>${m.location}</p>
+                            <p class="text-sm text-slate-600 mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100">${m.details}</p>
+                            ${m.attachment ? `<button onclick="openViewer('${m.title.replace(/'/g, "\\'")}', '${m.attachment.dataUrl}', '${m.attachment.fileType}')" class="mt-3 inline-flex items-center gap-2 text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-paperclip"></i> Fiche jointe</button>` : ''}
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs text-slate-500">
+                                <strong class="text-slate-800">${m.going.length} présents :</strong> ${m.going.join(', ') || 'Aucun inscrit'}
+                            </div>
+                            <button onclick="promptPresence('${m.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm">
+                                <i class="fa-solid fa-hand-point-up mr-1"></i> Je participe !
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const fmaGrid = document.getElementById('fmaGrid');
+            if (!state.fmas.length) {
+                fmaGrid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-dashed border-slate-300">Aucune FMA enregistrée.</div>`;
+            } else {
+                fmaGrid.innerHTML = state.fmas.map(f => `
+                    <div class="bg-white rounded-2xl shadow-sm border-l-4 border-sky-500 border-y border-r border-slate-200 p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-extrabold text-sky-800 bg-sky-100 px-2.5 py-0.5 rounded-md inline-flex items-center">
+                                ${nozzleBadgeSvg}
+                                <span>FMA • ${f.date}</span>
+                            </span>
+                            <button onclick="deleteFma('${f.id}')" class="admin-only hidden text-red-500 text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <h4 class="font-bold text-base text-slate-900">${f.title}</h4>
+                        <p class="text-xs text-slate-500 font-semibold mt-1"><i class="fa-solid fa-location-dot text-sky-600 mr-1"></i>${f.location}</p>
+                        <p class="text-xs text-slate-600 mt-2.5">${f.details}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderCohesion() {
+            const meal = state.mealDoc;
+            const isPdf = meal.fileType && meal.fileType.includes('pdf');
+            document.getElementById('mealViewerBox').innerHTML = `
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 mb-3 cursor-pointer" onclick="openViewer('${meal.title.replace(/'/g, "\\'")}', '${meal.dataUrl}', '${meal.fileType}')">
+                    ${isPdf ? `<div class="py-8 text-center"><i class="fa-solid fa-file-pdf text-5xl text-red-600 mb-2"></i><p class="font-bold text-sm">${meal.title} (PDF)</p></div>` : `<img src="${meal.dataUrl}" alt="Repas" class="w-full max-h-80 object-contain rounded-lg mx-auto">`}
+                    <div class="mt-2 text-center">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white px-3 py-1.5 rounded-lg shadow-sm border border-slate-200">
+                            <i class="fa-solid fa-expand"></i> Agrandir le planning des repas
+                        </span>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <i class="fa-solid fa-circle-info text-amber-600 mr-1.5"></i>${meal.notes}
+                </p>
+            `;
+
+            document.getElementById('birthdaysFullList').innerHTML = state.birthdays.map(b => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border ${b.thisMonth ? 'bg-pink-50 border-pink-200' : 'bg-slate-50 border-slate-200'}">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm text-slate-900">${b.name}</span>
+                            ${b.thisMonth ? '<span class="text-[10px] font-extrabold bg-pink-500 text-white px-2 py-0.5 rounded-full">CE MOIS-CI</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500">Le <strong>${b.date}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="wishBirthday('${b.id}')" class="bg-white hover:bg-pink-100 text-pink-600 border border-pink-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">🎂 ${b.wishes}</button>
+                        <button onclick="deleteBirthday('${b.id}')" class="admin-only hidden text-red-500 p-1.5"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('cohesionEventsList').innerHTML = state.cohesionEvents.map(ev => `
+                <div class="bg-white/10 rounded-xl p-3 border border-white/10 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-[11px] font-bold text-theme-accent">${ev.date}</span>
+                        <h4 class="font-bold text-sm text-white">${ev.title}</h4>
+                        <p class="text-xs text-slate-200 mt-0.5">${ev.desc}</p>
+                    </div>
+                    <button onclick="deleteCohesionEvent('${ev.id}')" class="admin-only hidden text-red-300 hover:text-white p-1"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+
+            document.getElementById('quotesWallGrid').innerHTML = state.quotes.map((q, i) => `
+                <div class="rounded-2xl p-4 border ${i === 0 ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            ${i === 0 ? '<span class="text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">🏆 PHRASE DU MOIS</span>' : '<span class="text-[10px] font-bold text-slate-400">Archive Perle</span>'}
+                            <button onclick="deleteQuote('${q.id}')" class="admin-only hidden text-red-500 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900 italic">${q.text}</p>
+                    </div>
+                    <div class="mt-4 pt-2.5 border-t border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-red-600">${q.author}</span>
+                        <button onclick="likeQuote('${q.id}')" class="bg-white hover:bg-amber-100 text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-200">😂 ${q.likes}</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLibrary() {
+            const q = document.getElementById('libSearchInput').value.toLowerCase().trim();
+            const cat = document.getElementById('libCategorySelect').value;
+
+            const filtered = state.library.filter(item => {
+                const matchCat = cat === 'all' || item.category === cat;
+                const matchQ = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            const grid = document.getElementById('libraryGrid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">Aucun document trouvé.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isLink = item.type === 'link';
+                const isPdf = item.type && item.type.includes('pdf');
+                const badgeIcon = isLink ? 'fa-arrow-up-right-from-square text-blue-600 bg-blue-100' : (isPdf ? 'fa-file-pdf text-red-600 bg-red-100' : 'fa-file-image text-emerald-600 bg-emerald-100');
+
+                return `
+                    <div class="border border-slate-200 rounded-2xl p-4 hover:shadow-md transition flex flex-col justify-between bg-slate-50/50">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-9 h-9 rounded-xl ${badgeIcon} flex items-center justify-center shrink-0">
+                                        <i class="fa-solid ${badgeIcon.split(' ')[0]}"></i>
+                                    </span>
+                                    <span class="text-[11px] font-extrabold uppercase text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">${item.category}</span>
+                                </div>
+                                <button onclick="deleteLibItem('${item.id}')" class="admin-only hidden text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-900">${item.title}</h3>
+                            <p class="text-xs text-slate-600 mt-2">${item.desc}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200">
+                            ${isLink ? `
+                                <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-globe"></i> Ouvrir le lien internet
+                                </a>
+                            ` : `
+                                <button onclick="openViewer('${item.title.replace(/'/g, "\\'")}', '${item.dataUrl}', '${item.type}')" class="w-full py-2 rounded-xl btn-theme-navy text-xs font-bold flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-eye"></i> Consulter (${isPdf ? 'PDF' : 'Image'})
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTeam() {
+            const org = state.organigramme;
+            const isPdf = org.fileType && org.fileType.includes('pdf');
+            document.getElementById('orgChartBox').innerHTML = `
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 cursor-pointer" onclick="openViewer('${org.title.replace(/'/g, "\\'")}', '${org.dataUrl}', '${org.fileType}')">
+                    ${isPdf ? `<div class="py-10 text-center"><i class="fa-solid fa-file-pdf text-5xl text-red-600 mb-2"></i><p class="font-bold">${org.title} (PDF)</p></div>` : `<img src="${org.dataUrl}" alt="Organigramme" class="w-full max-h-[420px] object-contain rounded-xl mx-auto shadow-sm">`}
+                    <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                        <span>${org.title} • ${org.updatedAt}</span>
+                        <span class="font-bold text-red-600"><i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Cliquer pour zoomer</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('teamMeetingTitle').textContent = state.nextMeeting.title;
+            document.getElementById('teamMeetingDate').textContent = state.nextMeeting.date;
+            document.getElementById('teamMeetingLocation').textContent = state.nextMeeting.location;
+            document.getElementById('teamMeetingAgenda').textContent = state.nextMeeting.agenda;
+
+            document.getElementById('reportsList').innerHTML = state.reports.map(r => `
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <span class="text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">Réunion du ${r.date}</span>
+                            <h4 class="font-bold text-sm sm:text-base text-slate-900 mt-1">${r.title}</h4>
+                        </div>
+                        <button onclick="deleteReport('${r.id}')" class="admin-only hidden text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line">${r.summary}</p>
+                    ${r.attachment ? `<button onclick="openViewer('${r.title.replace(/'/g, "\\'")}', '${r.attachment.dataUrl}', '${r.attachment.fileType}')" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white border border-slate-300 px-3 py-1.5 rounded-lg"><i class="fa-solid fa-file-lines text-red-600"></i> Ouvrir le CR joint</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // ==================== DOCUMENT VIEWER ====================
+        function viewPlanning(id) {
+            const p = state.plannings.find(x => x.id === id);
+            if (p) openViewer(p.title, p.dataUrl, p.fileType);
+        }
+
+        function openViewer(title, dataUrl, fileType) {
+            currentZoom = 1;
+            document.getElementById('zoomLabel').textContent = '100%';
+            document.getElementById('viewerTitle').textContent = title;
+            const dl = document.getElementById('viewerDownloadBtn');
+            dl.href = dataUrl;
+            dl.download = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+
+            const canvas = document.getElementById('viewerCanvas');
+            const isPdf = fileType && fileType.includes('pdf');
+            if (isPdf) {
+                document.getElementById('btnZoomIn').classList.add('hidden');
+                document.getElementById('btnZoomOut').classList.add('hidden');
+                document.getElementById('zoomLabel').classList.add('hidden');
+                canvas.innerHTML = `<iframe src="${dataUrl}" class="w-full h-full rounded-xl bg-white" frameborder="0"></iframe>`;
+            } else {
+                document.getElementById('btnZoomIn').classList.remove('hidden');
+                document.getElementById('btnZoomOut').classList.remove('hidden');
+                document.getElementById('zoomLabel').classList.remove('hidden');
+                canvas.innerHTML = `<img id="zoomImg" src="${dataUrl}" class="max-w-full max-h-full object-contain transition-transform duration-200 rounded-lg shadow-2xl" style="transform: scale(1);">`;
+            }
+            document.getElementById('viewerModal').classList.remove('hidden');
+        }
+
+        function changeZoom(delta) {
+            const img = document.getElementById('zoomImg');
+            if (!img) return;
+            currentZoom = Math.min(3, Math.max(0.6, +(currentZoom + delta).toFixed(1)));
+            img.style.transform = `scale(${currentZoom})`;
+            document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+        }
+
+        function closeViewer() {
+            document.getElementById('viewerModal').classList.add('hidden');
+            document.getElementById('viewerCanvas').innerHTML = '';
+        }
+
+        // ==================== FILE HELPER ====================
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ dataUrl: reader.result, fileType: file.type, fileName: file.name });
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==================== ACTIONS & CRUD ====================
+        function openDocUploadModal(target) {
+            const label = target === 'planning' ? 'Importer un Planning' : (target === 'repas' ? 'Importer Planning Repas' : 'Importer Organigramme');
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-4">${label}</h3>
+                <form onsubmit="submitDocUpload(event, '${target}')" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Titre *</label>
+                        <input id="upTitle" required placeholder="Ex: Planning Garde Mars-Avril" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    ${target === 'planning' ? `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Catégorie</label>
+                            <select id="upCat" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                <option value="garde">Planning de Garde Équipe</option>
+                                <option value="sdis81">Planning Formation SDIS 81</option>
+                            </select>
+                        </div>
+                    ` : ''}
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Période / Info</label>
+                        <input id="upPeriod" placeholder="Ex: Cycle Printemps" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Fichier (JPG, PNG, BMP, PDF) *</label>
+                        <input type="file" id="upFile" accept=".jpg,.jpeg,.png,.bmp,.pdf,image/*,application/pdf" required class="w-full text-xs border border-dashed border-slate-300 rounded-xl p-2">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Annuler</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl btn-theme-primary font-bold text-sm shadow">Importer</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        async function submitDocUpload(e, target) {
+            e.preventDefault();
+            const title = document.getElementById('upTitle').value.trim();
+            const period = document.getElementById('upPeriod').value.trim();
+            const fileInput = document.getElementById('upFile');
+            if (!fileInput.files[0]) return;
+
+            const f = await readFile(fileInput.files[0]);
+            const today = new Date().toLocaleDateString('fr-FR');
+
+            if (target === 'planning') {
+                state.plannings.unshift({
+                    id: 'pl' + Date.now(),
+                    title,
+                    category: document.getElementById('upCat').value,
+                    period: period || 'Nouveau',
+                    updatedAt: 'Ajouté le ' + today,
+                    ...f
+                });
+            } else if (target === 'repas') {
+                state.mealDoc = { title, notes: state.mealDoc.notes, ...f };
+            } else if (target === 'organigramme') {
+                state.organigramme = { title, updatedAt: 'Mis à jour le ' + today, ...f };
+            }
+
+            saveData();
+            closeModal();
+            renderAll();
+            toast("Document importé avec succès !");
+        }
+
+        function deletePlanning(id) {
+            state.plannings = state.plannings.filter(p => p.id !== id);
+            saveData(); renderAll();
+        }
+
+        function openOpsModal(type) {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-4">${type === 'manoeuvre' ? 'Ajouter une Manœuvre' : 'Ajouter une FMA'}</h3>
+                <form onsubmit="submitOps(event, '${type}')" class="space-y-3">
+                    <input id="opTitle" required placeholder="Thème / Intitulé *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <input id="opDate" required placeholder="Date & Heure (ex: Samedi 14 • 08h30) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <input id="opLoc" required placeholder="Lieu (ex: Tour CSP Albi) *" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <textarea id="opDetails" rows="3" placeholder="Tenue, matériel, consignes..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+                    ${type === 'manoeuvre' ? `<input type="file" id="opFile" accept=".jpg,.jpeg,.png,.bmp,.pdf,image/*,application/pdf" class="w-full text-xs">` : ''}
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl btn-theme-primary text-xs font-bold">Publier</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        async function submitOps(e, type) {
+            e.preventDefault();
+            const title = document.getElementById('opTitle').value.trim();
+            const date = document.getElementById('opDate').value.trim();
+            const location = document.getElementById('opLoc').value.trim();
+            const details = document.getElementById('opDetails').value.trim();
+
+            if (type === 'manoeuvre') {
+                let attachment = null;
+                const fi = document.getElementById('opFile');
+                if (fi && fi.files[0]) attachment = await readFile(fi.files[0]);
+                state.manoeuvres.unshift({ id: 'm' + Date.now(), title, date, location, details, going: [], attachment });
+            } else {
+                state.fmas.unshift({ id: 'f' + Date.now(), title, date, location, details });
+            }
+            saveData(); closeModal(); renderAll(); toast("Ajouté avec succès !");
+        }
+
+        function deleteManoeuvre(id) { state.manoeuvres = state.manoeuvres.filter(x => x.id !== id); saveData(); renderAll(); }
+        function deleteFma(id) { state.fmas = state.fmas.filter(x => x.id !== id); saveData(); renderAll(); }
+
+        function promptPresence(id) {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-2">Confirmation de présence</h3>
+                <p class="text-xs text-slate-500 mb-3">Indiquez votre grade et prénom :</p>
+                <input id="agentPresenceName" placeholder="Ex: Sap. Hugo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4">
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="savePresence('${id}')" class="flex-1 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Valider</button>
+                </div>
+            `);
+            setTimeout(() => document.getElementById('agentPresenceName').focus(), 80);
+        }
+
+        function savePresence(id) {
+            const name = document.getElementById('agentPresenceName').value.trim();
+            if (!name) return;
+            const m = state.manoeuvres.find(x => x.id === id);
+            if (m && !m.going.includes(name)) {
+                m.going.push(name);
+                saveData(); renderOps(); toast(`Présence enregistrée pour ${name} !`);
+            }
+            closeModal();
+        }
+
+        function votePoll(id) {
+            const opt = state.poll.options.find(o => o.id === id);
+            if (opt) { opt.votes += 1; saveData(); renderAccueil(); toast("Vote enregistré !"); }
+        }
+
+        function wishBirthday(id) {
+            const b = state.birthdays.find(x => x.id === id);
+            if (b) { b.wishes += 1; saveData(); renderAll(); toast(`🎂 Bon anniversaire envoyé à ${b.name} !`); }
+        }
+
+        function openBirthdayModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Ajouter un Anniversaire</h3>
+                <input id="bName" placeholder="Grade & Prénom" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="bDate" placeholder="Date (ex: 14 Juillet)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-3">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 mb-4">
+                    <input type="checkbox" id="bMonth" checked> Afficher sur l'accueil (ce mois-ci)
+                </label>
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="saveBirthday()" class="flex-1 py-2.5 rounded-xl bg-pink-600 text-white text-xs font-bold">Ajouter</button>
+                </div>
+            `);
+        }
+
+        function saveBirthday() {
+            const name = document.getElementById('bName').value.trim();
+            const date = document.getElementById('bDate').value.trim();
+            if (!name || !date) return;
+            state.birthdays.unshift({ id: 'b' + Date.now(), name, date, thisMonth: document.getElementById('bMonth').checked, wishes: 0 });
+            saveData(); closeModal(); renderAll(); toast("Anniversaire ajouté !");
+        }
+        function deleteBirthday(id) { state.birthdays = state.birthdays.filter(x => x.id !== id); saveData(); renderAll(); }
+
+        function openCohesionEventModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Nouvel Événement Cohésion</h3>
+                <input id="ceT" placeholder="Titre (ex: Barbecue d'équipe)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="ceD" placeholder="Date & Heure" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="ceDesc" placeholder="Lieu / Infos" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-4">
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="saveCohesionEv()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-xs font-extrabold">Publier</button>
+                </div>
+            `);
+        }
+        function saveCohesionEv() {
+            const title = document.getElementById('ceT').value.trim();
+            if (!title) return;
+            state.cohesionEvents.unshift({ id: 'ce' + Date.now(), title, date: document.getElementById('ceD').value.trim(), desc: document.getElementById('ceDesc').value.trim() });
+            saveData(); closeModal(); renderCohesion();
+        }
+        function deleteCohesionEvent(id) { state.cohesionEvents = state.cohesionEvents.filter(x => x.id !== id); saveData(); renderCohesion(); }
+
+        function openQuoteModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-1">Ajouter une Phrase Culte 😂</h3>
+                <p class="text-xs text-slate-500 mb-3">Elle s'affichera en une sur l'Accueil !</p>
+                <textarea id="qTxt" rows="3" placeholder="La phrase rigolote..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-2.5"></textarea>
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <input id="qAuth" placeholder="Auteur (ex: Cpl Julien)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input id="qCtx" placeholder="Contexte" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="saveQuote()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-900 text-xs font-extrabold">Publier</button>
+                </div>
+            `);
+        }
+        function saveQuote() {
+            const text = document.getElementById('qTxt').value.trim();
+            const author = document.getElementById('qAuth').value.trim();
+            if (!text || !author) return;
+            state.quotes.unshift({ id: 'q' + Date.now(), text: '« ' + text.replace(/^«|»$/g, '') + ' »', author, context: document.getElementById('qCtx').value.trim() || 'CSP Albi', likes: 1 });
+            saveData(); closeModal(); renderAll(); toast("Perle publiée !");
+        }
+        function likeTopQuote() { if (state.quotes[0]) { state.quotes[0].likes++; saveData(); renderAll(); } }
+        function likeQuote(id) { const q = state.quotes.find(x => x.id === id); if (q) { q.likes++; saveData(); renderAll(); } }
+        function deleteQuote(id) { state.quotes = state.quotes.filter(x => x.id !== id); saveData(); renderAll(); }
+
+        function openLibraryModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Ajouter à la Bibliothèque</h3>
+                <form onsubmit="submitLib(event)" class="space-y-3">
+                    <input id="lTitle" required placeholder="Titre du document *" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <select id="lCat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="Incendie">Incendie</option>
+                        <option value="FDF">FDF</option>
+                        <option value="Secours à Personne">Secours à Personne</option>
+                        <option value="Secours Routier">Secours Routier</option>
+                        <option value="Opérations Diverses">Opérations Diverses</option>
+                        <option value="Règlement & Liens">Règlement / Liens SDIS 81</option>
+                    </select>
+                    <input id="lDesc" placeholder="Description / Mots-clés" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                        <p class="text-xs font-bold">Fichier (PDF/JPG/PNG) OU Lien internet :</p>
+                        <input type="file" id="lFile" accept=".jpg,.jpeg,.png,.bmp,.pdf,image/*,application/pdf" class="w-full text-xs">
+                        <input type="url" id="lUrl" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
+                    </div>
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl btn-theme-primary text-xs font-bold">Ajouter</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        async function submitLib(e) {
+            e.preventDefault();
+            const title = document.getElementById('lTitle').value.trim();
+            const category = document.getElementById('lCat').value;
+            const desc = document.getElementById('lDesc').value.trim();
+            const fi = document.getElementById('lFile');
+            const url = document.getElementById('lUrl').value.trim();
+
+            if (fi.files[0]) {
+                const f = await readFile(fi.files[0]);
+                state.library.unshift({ id: 'l' + Date.now(), title, category, desc, type: f.fileType, dataUrl: f.dataUrl });
+            } else if (url) {
+                state.library.unshift({ id: 'l' + Date.now(), title, category, desc, type: 'link', url });
+            } else {
+                toast("Sélectionnez un fichier ou indiquez une URL.", "error");
+                return;
+            }
+            saveData(); closeModal(); renderLibrary(); toast("Document ajouté !");
+        }
+        function deleteLibItem(id) { state.library = state.library.filter(x => x.id !== id); saveData(); renderLibrary(); }
+
+        function openEditFlashModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Modifier l'Info Flash</h3>
+                <textarea id="fInput" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm mb-4">${state.flashAlert}</textarea>
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="saveFlash()" class="flex-1 py-2.5 rounded-xl btn-theme-primary text-xs font-bold">Enregistrer</button>
+                </div>
+            `);
+        }
+        function saveFlash() { state.flashAlert = document.getElementById('fInput').value.trim(); saveData(); closeModal(); renderAccueil(); toast("Info Flash mise à jour !"); }
+
+        function openPollModal() {
+            const opts = state.poll.options;
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Modifier le Sondage</h3>
+                <input id="pQ" value="${state.poll.question}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="pO1" value="${opts[0]?.text || ''}" placeholder="Option 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2">
+                <input id="pO2" value="${opts[1]?.text || ''}" placeholder="Option 2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2">
+                <input id="pO3" value="${opts[2]?.text || ''}" placeholder="Option 3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4">
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="savePoll()" class="flex-1 py-2.5 rounded-xl btn-theme-navy text-xs font-bold">Publier</button>
+                </div>
+            `);
+        }
+        function savePoll() {
+            state.poll.question = document.getElementById('pQ').value.trim();
+            state.poll.options = [
+                { id: 'p1', text: document.getElementById('pO1').value.trim(), votes: 0 },
+                { id: 'p2', text: document.getElementById('pO2').value.trim(), votes: 0 },
+                { id: 'p3', text: document.getElementById('pO3').value.trim(), votes: 0 }
+            ].filter(o => o.text);
+            saveData(); closeModal(); renderAccueil(); toast("Sondage mis à jour !");
+        }
+
+        function openEditMeetingModal() {
+            const m = state.nextMeeting;
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Modifier la Prochaine Réunion</h3>
+                <input id="mT" value="${m.title}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="mD" value="${m.date}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <input id="mL" value="${m.location}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-2.5">
+                <textarea id="mA" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mb-4">${m.agenda}</textarea>
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                    <button onclick="saveMeeting()" class="flex-1 py-2.5 rounded-xl btn-theme-navy text-xs font-bold">Enregistrer</button>
+                </div>
+            `);
+        }
+        function saveMeeting() {
+            state.nextMeeting = {
+                title: document.getElementById('mT').value.trim(),
+                date: document.getElementById('mD').value.trim(),
+                location: document.getElementById('mL').value.trim(),
+                agenda: document.getElementById('mA').value.trim()
+            };
+            saveData(); closeModal(); renderAll(); toast("Réunion mise à jour !");
+        }
+
+        function openAddReportModal() {
+            openModal(`
+                <h3 class="font-display font-extrabold text-lg text-slate-900 mb-3">Ajouter un Compte Rendu</h3>
+                <form onsubmit="submitReport(event)" class="space-y-3">
+                    <input id="rTitle" required placeholder="Titre du CR *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input id="rDate" required placeholder="Date de la réunion *" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <textarea id="rSum" rows="4" required placeholder="Points clés pour les absents..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                    <input type="file" id="rFile" accept=".jpg,.jpeg,.png,.bmp,.pdf,image/*,application/pdf" class="w-full text-xs">
+                    <div class="flex gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Publier</button>
+                    </div>
+                </form>
+            `);
+        }
+        async function submitReport(e) {
+            e.preventDefault();
+            let attachment = null;
+            const fi = document.getElementById('rFile');
+            if (fi.files[0]) attachment = await readFile(fi.files[0]);
+            state.reports.unshift({
+                id: 'r' + Date.now(),
+                title: document.getElementById('rTitle').value.trim(),
+                date: document.getElementById('rDate').value.trim(),
+                summary: document.getElementById('rSum').value.trim(),
+                attachment
+            });
+            saveData(); closeModal(); renderTeam(); toast("Compte rendu publié !");
+        }
+        function deleteReport(id) { state.reports = state.reports.filter(x => x.id !== id); saveData(); renderTeam(); }
+
+        // ==================== USEFUL PHONES ====================
+        function renderPhonesList(filterText = '') {
+            const query = filterText.toLowerCase().trim();
+            const filtered = state.phones.filter(p =>
+                !query ||
+                p.label.toLowerCase().includes(query) ||
+                (p.desc && p.desc.toLowerCase().includes(query)) ||
+                p.number.toLowerCase().includes(query)
+            );
+
+            if (!filtered.length) {
+                return `<div class="text-center py-8 text-slate-400 text-xs">
+                    <i class="fa-solid fa-phone-slash text-2xl mb-2 block text-slate-300"></i>
+                    Aucun numéro trouvé pour « <strong>${filterText}</strong> ».
+                </div>`;
+            }
+
+            return filtered.map(p => {
+                const tel = p.number.replace(/[^0-9+]/g, '');
+                return `
+                    <div class="p-3 rounded-xl border ${p.priority ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 truncate">${p.label}</p>
+                            <p class="text-xs text-slate-500 truncate">${p.desc || ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${tel.length >= 2 ? `<a href="tel:${tel}" class="font-mono font-extrabold ${p.priority ? 'text-red-600' : 'text-slate-900'} bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm hover:border-red-400 transition flex items-center gap-1.5"><i class="fa-solid fa-phone text-[10px]"></i>${p.number}</a>` : `<span class="font-mono font-extrabold text-xs">${p.number}</span>`}
+                            ${isAdmin ? `<button onclick="deletePhone('${p.id}')" class="text-red-500 hover:bg-red-100 p-1.5 rounded-lg"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterPhonesModal() {
+            const input = document.getElementById('phoneSearchInput');
+            const clearBtn = document.getElementById('phoneSearchClear');
+            const container = document.getElementById('phonesModalList');
+            if (!input || !container) return;
+
+            const val = input.value;
+            if (clearBtn) clearBtn.classList.toggle('hidden', val.length === 0);
+            container.innerHTML = renderPhonesList(val);
+        }
+
+        function clearPhoneSearch() {
+            const input = document.getElementById('phoneSearchInput');
+            if (!input) return;
+            input.value = '';
+            filterPhonesModal();
+            input.focus();
+        }
+
+        function openPhonesModal() {
+            const listHtml = renderPhonesList('');
+
+            const addForm = isAdmin ? `
+                <form onsubmit="addPhone(event)" class="mt-4 pt-4 border-t border-slate-200 space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase text-slate-700">+ Ajouter un numéro utile</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="phLabel" required placeholder="Nom / Service" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">
+                        <input id="phNum" required placeholder="Numéro" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="phDesc" placeholder="Précision" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600"><input type="checkbox" id="phPrio"> Urgent</label>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl btn-theme-primary text-xs font-bold">Ajouter</button>
+                </form>
+            ` : `<p class="text-[11px] text-slate-400 mt-4 text-center">Connectez-vous en Admin pour ajouter ou supprimer des numéros.</p>`;
+
+            openModal(`
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-phone-volume text-red-600"></i> Numéros Utiles
+                    </h3>
+                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div class="relative mb-3">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="phoneSearchInput" oninput="filterPhonesModal()" placeholder="Rechercher un nom, service, numéro..." class="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 outline-none text-xs sm:text-sm font-medium bg-slate-50 focus:bg-white transition">
+                    <button type="button" id="phoneSearchClear" onclick="clearPhoneSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" title="Effacer">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+                <div id="phonesModalList" class="space-y-2.5 max-h-[46vh] overflow-y-auto pr-1">${listHtml}</div>
+                ${addForm}
+            `);
+        }
+
+        function addPhone(e) {
+            e.preventDefault();
+            state.phones.push({
+                id: 'ph' + Date.now(),
+                label: document.getElementById('phLabel').value.trim(),
+                number: document.getElementById('phNum').value.trim(),
+                desc: document.getElementById('phDesc').value.trim(),
+                priority: document.getElementById('phPrio').checked
+            });
+            saveData(); openPhonesModal(); toast("Numéro ajouté !");
+        }
+
+        function deletePhone(id) {
+            state.phones = state.phones.filter(p => p.id !== id);
+            saveData(); openPhonesModal(); toast("Numéro supprimé.", "info");
+        }
+
+        // ==================== INIT ====================
+        window.onload = function() {
+            loadData();
+            renderAll();
+            switchTab('accueil');
+        };
+    </script>
+</body>
+</html>
