@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSP Albi • Équipe 3 — Portail Sapeurs-Pompiers SDIS 81</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "sans-serif"],
+            display: ["Montserrat", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --primary: #D91E2A;
+      --primary-dark: #991B1B;
+      --navy: #0F1E36;
+      --navy-light: #1B3154;
+      --accent: #F59E0B;
+    }
+    body { font-family: "Inter", sans-serif; }
+    .font-display { font-family: "Montserrat", sans-serif; }
+    .bg-navy { background-color: var(--navy); }
+    .bg-navy-light { background-color: var(--navy-light); }
+    .bg-primary { background-color: var(--primary); }
+    .text-primary { color: var(--primary); }
+    .border-primary { border-color: var(--primary); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- En-tête principal -->
+  <header class="bg-navy text-white shadow-lg border-b-4 border-primary">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div id="brandLogo" class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center shadow-inner shrink-0 text-xl font-black">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="siteTitle" class="font-display font-extrabold text-lg sm:text-xl tracking-tight">CSP ALBI • ÉQUIPE 3</h1>
+            <span id="siteBadge" class="px-2 py-0.5 text-[11px] font-bold uppercase rounded bg-amber-400 text-slate-950">SDIS 81</span>
+          </div>
+          <p id="siteSlogan" class="text-xs text-slate-300">« Les Costauds de la Cathédrale » • Portail d'Équipe</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnQuickPhones" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-phone-volume text-amber-400"></i>
+          <span>Numéros Utiles</span>
+        </button>
+        <button id="btnAdminToggle" class="px-3.5 py-2 rounded-lg bg-primary hover:opacity-95 text-xs sm:text-sm font-bold flex items-center gap-2 shadow transition">
+          <i id="adminIcon" class="fa-solid fa-lock"></i>
+          <span id="adminLabel">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barre d'onglets -->
+    <div class="bg-navy-light/95 border-t border-white/10">
+      <nav id="mainNav" class="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto">
+        <button data-tab="accueil" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-house"></i> Accueil
+        </button>
+        <button data-tab="plannings" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-calendar-days"></i> Plannings &amp; SDIS 81
+        </button>
+        <button data-tab="manoeuvres" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-helmet-safety"></i> Manœuvres &amp; FMA
+        </button>
+        <button data-tab="cohesion" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-utensils"></i> Cohésion &amp; Repas
+        </button>
+        <button data-tab="bibliotheque" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-book-open"></i> Bibliothèque
+        </button>
+        <button data-tab="reunions" class="nav-tab px-4 py-3 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-2 border-b-2 border-transparent text-slate-200 hover:text-white">
+          <i class="fa-solid fa-users-rectangle"></i> Équipe &amp; Réunions
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Barre d'outils Admin -->
+  <div id="adminToolbar" class="hidden bg-amber-50 border-b border-amber-300">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-amber-950">
+        <i class="fa-solid fa-shield-halved text-primary"></i>
+        <span>Mode Édition Admin actif</span>
+        <span id="storageBadge" class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">IndexedDB</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnOpenTheme" class="px-3 py-1.5 rounded-lg bg-navy text-white font-semibold hover:opacity-95">
+          <i class="fa-solid fa-palette mr-1"></i> Personnaliser le thème
+        </button>
+        <button id="btnOpenBackup" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">
+          <i class="fa-solid fa-database mr-1"></i> Code PIN &amp; Sauvegarde
+        </button>
+        <button id="btnLockAdmin" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-semibold hover:bg-slate-300">
+          Verrouiller
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <main id="appContent" class="max-w-7xl w-full mx-auto px-4 py-6 flex-1 space-y-6"></main>
+
+  <footer class="bg-navy text-slate-300 text-xs py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+      <span>CSP Albi • Équipe 3 — SDIS 81 • Stockage IndexedDB + Liens Google Drive</span>
+      <span id="footerStorageInfo">Calcul mémoire...</span>
+    </div>
+  </footer>
+
+  <!-- Modale générique -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/70 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b px-5 py-4 flex items-center justify-between z-10">
+        <h2 id="modalTitle" class="font-display font-bold text-lg text-slate-900"></h2>
+        <button id="modalClose" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "csp_albi_eq3_portal_db";
+    const DB_STORE = "state_store";
+    const STATE_KEY = "portal_state_v1";
+    const LEGACY_KEYS = ["csp_albi_eq3_data", "csp_albi_eq3_state", "portal_state"];
+
+    const DEFAULT_STATE = {
+      adminPin: "1818",
+      theme: {
+        title: "CSP ALBI • ÉQUIPE 3",
+        badge: "SDIS 81",
+        slogan: "« Les Costauds de la Cathédrale » • Portail d'Équipe",
+        logoType: "occitan",
+        customLogo: "",
+        primary: "#D91E2A",
+        primaryDark: "#991B1B",
+        navy: "#0F1E36",
+        navyLight: "#1B3154",
+        accent: "#F59E0B"
+      },
+      flashAlert: "Pensez à vérifier vos bouteilles ARI et vos gants de feu avant la manœuvre de samedi matin !",
+      poll: {
+        question: "Menu du prochain repas de garde de samedi midi ?",
+        options: [
+          { id: "p1", text: "Entrecôte grillée & frites maison", votes: 7 },
+          { id: "p2", text: "Cassoulet traditionnel du Tarn", votes: 5 },
+          { id: "p3", text: "Lasagnes bolognaise + Tiramisu", votes: 4 }
+        ],
+        votedOptionId: null
+      },
+      phones: [
+        { id: "ph1", label: "Standard CSP Albi", desc: "Poste de garde / Chef de garde", number: "05 63 48 18 18", priority: true },
+        { id: "ph2", label: "CODIS 81", desc: "Salle Opé / Ligne directe opérationnelle", number: "05 63 77 35 18", priority: true },
+        { id: "ph3", label: "Chef d'Équipe 3", desc: "Remplacements & Astreintes", number: "06 12 34 56 78", priority: false },
+        { id: "ph4", label: "Amicale des Pompiers d'Albi", desc: "Foyer & Calendriers", number: "Poste interne 412", priority: false }
+      ],
+      plannings: [
+        { id: "pl1", title: "Planning de Garde — Équipe 3", category: "garde", period: "CSP Albi • SDIS 81", updatedAt: "Diffusé par l'encadrement", driveUrl: "", fileType: "", dataUrl: "" },
+        { id: "pl2", title: "Planning Formation — Calendrier SDIS 81", category: "formation", period: "Groupement Nord / Albi", updatedAt: "Diffusion DDSIS 81", driveUrl: "", fileType: "", dataUrl: "" }
+      ],
+      manoeuvres: [
+        { id: "m1", title: "Feu d'habitation R+2 avec sauvetage", type: "Manœuvre", date: "Samedi • 08h30", location: "CSP Albi", notes: "Binômes ARI, établissement LDV 500, reconnaissance." },
+        { id: "m2", title: "FMA Incendie — Caisson d'observation", type: "FMA", date: "Prochaine séance", location: "Plateau Technique", notes: "Lecture du feu, gestion des ouvrants, refroidissement." }
+      ],
+      cohesion: [
+        { id: "c1", title: "Planning Repas de Garde — Équipe 3", category: "repas", date: "Samedi midi", details: "Tour de popote et menus prévus. Votez dans le sondage d'accueil.", driveUrl: "", fileType: "", dataUrl: "" }
+      ],
+      library: [
+        { id: "b1", title: "GTO / FFCOS — Lecture du feu & ARI", category: "Incendie", notes: "Documentation opérationnelle incendie", driveUrl: "", fileType: "", dataUrl: "" },
+        { id: "b2", title: "FDF — Procédures & Cartographie Secteur", category: "FDF", notes: "Cartes DFCI et consignes feux de forêts", driveUrl: "", fileType: "", dataUrl: "" }
+      ],
+      meetings: [
+        { id: "r1", title: "Débriefing Équipe 3 — Organisation & FMA", date: "Dernière réunion", summary: "Point sur les équipements, disponibilités et préparation des prochaines manœuvres." }
+      ]
+    };
+
+    let state = structuredClone(DEFAULT_STATE);
+    let currentTab = "accueil";
+    let isAdmin = false;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(DB_STORE)) {
+            req.result.createObjectStore(DB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const req = tx.objectStore(DB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result ?? null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function idbSet(key, value) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function normalizeLibraryItem(item) {
+      return {
+        ...item,
+        driveUrl: item.driveUrl || item.link || "",
+        notes: item.notes || item.details || "",
+        fileType: item.fileType || "",
+        dataUrl: item.dataUrl || ""
+      };
+    }
+
+    function mergeState(raw) {
+      if (!raw || typeof raw !== "object") return structuredClone(DEFAULT_STATE);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...raw,
+        theme: { ...structuredClone(DEFAULT_STATE.theme), ...(raw.theme || {}) },
+        poll: {
+          ...structuredClone(DEFAULT_STATE.poll),
+          ...(raw.poll || {}),
+          options: Array.isArray(raw.poll?.options) && raw.poll.options.length
+            ? raw.poll.options
+            : structuredClone(DEFAULT_STATE.poll.options)
+        },
+        phones: Array.isArray(raw.phones) ? raw.phones : structuredClone(DEFAULT_STATE.phones),
+        plannings: Array.isArray(raw.plannings)
+          ? raw.plannings.map((p) => ({ driveUrl: "", fileType: "", dataUrl: "", ...p }))
+          : structuredClone(DEFAULT_STATE.plannings),
+        manoeuvres: Array.isArray(raw.manoeuvres) ? raw.manoeuvres : structuredClone(DEFAULT_STATE.manoeuvres),
+        cohesion: Array.isArray(raw.cohesion)
+          ? raw.cohesion.map((c) => ({ driveUrl: "", fileType: "", dataUrl: "", ...c }))
+          : structuredClone(DEFAULT_STATE.cohesion),
+        library: Array.isArray(raw.library)
+          ? raw.library.map(normalizeLibraryItem)
+          : structuredClone(DEFAULT_STATE.library),
+        meetings: Array.isArray(raw.meetings) ? raw.meetings : structuredClone(DEFAULT_STATE.meetings)
+      };
+    }
+
+    async function saveState() {
+      await idbSet(STATE_KEY, state);
+      updateStorageInfo();
+    }
+
+    async function getStorageEstimate() {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        return {
+          usedMB: ((est.usage || 0) / (1024 * 1024)).toFixed(2),
+          quotaMB: ((est.quota || 0) / (1024 * 1024)).toFixed(0)
+        };
+      }
+      const bytes = new Blob([JSON.stringify(state)]).size;
+      return { usedMB: (bytes / (1024 * 1024)).toFixed(2), quotaMB: "Auto" };
+    }
+
+    async function updateStorageInfo() {
+      const est = await getStorageEstimate();
+      const txt = `IndexedDB actif • ${est.usedMB} Mo utilisés / ${est.quotaMB} Mo`;
+      document.getElementById("footerStorageInfo").textContent = txt;
+      const badge = document.getElementById("storageBadge");
+      if (badge) badge.textContent = `IndexedDB • ${est.usedMB} Mo`;
+    }
+
+    async function compressImage(file, maxWidth = 1280, quality = 0.75) {
+      const bitmap = await createImageBitmap(file);
+      const ratio = Math.min(1, maxWidth / bitmap.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * ratio);
+      canvas.height = Math.round(bitmap.height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function processUploadedFile(file) {
+      if (!file) return { fileType: "", dataUrl: "" };
+      const name = (file.name || "").toLowerCase();
+      const type = file.type || "";
+      const isImage = type.startsWith("image/") || /\.(jpe?g|png)$/.test(name);
+      const isPdf = type === "application/pdf" || name.endsWith(".pdf");
+      if (!isImage && !isPdf) {
+        alert("Format non supporté. Utilisez uniquement PDF, JPEG, JPG ou PNG.");
+        return null;
+      }
+      if (isImage) {
+        return { fileType: "image/jpeg", dataUrl: await compressImage(file) };
+      }
+      return { fileType: "application/pdf", dataUrl: await readFileAsDataUrl(file) };
+    }
+
+    function sanitizeUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function renderAttachmentBlock(item) {
+      const parts = [];
+      const driveLink = sanitizeUrl(item.driveUrl);
+      if (driveLink) {
+        parts.push(`
+          <a href="${driveLink}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:opacity-95 shadow-sm">
+            <i class="fa-brands fa-google-drive text-amber-400"></i>
+            <span>Ouvrir sur Google Drive</span>
+          </a>
+        `);
+      }
+      if (item.dataUrl && item.fileType?.startsWith("image/")) {
+        parts.push(`
+          <div class="pt-1">
+            <img src="${item.dataUrl}" alt="${item.title}" class="rounded-xl w-full max-h-80 object-contain bg-slate-50 border" />
+          </div>
+        `);
+      } else if (item.dataUrl && item.fileType === "application/pdf") {
+        parts.push(`
+          <a href="${item.dataUrl}" download="${(item.title || "document").replace(/[^a-z0-9_-]/gi, "_")}.pdf"
+             class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-50 text-primary border border-red-200 text-xs sm:text-sm font-bold hover:bg-red-100">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Télécharger le PDF</span>
+          </a>
+        `);
+      }
+      if (!parts.length) return "";
+      return `<div class="flex flex-wrap items-center gap-2 pt-2">${parts.join("")}</div>`;
+    }
+
+    function applyTheme() {
+      const t = state.theme;
+      document.documentElement.style.setProperty("--primary", t.primary || "#D91E2A");
+      document.documentElement.style.setProperty("--primary-dark", t.primaryDark || "#991B1B");
+      document.documentElement.style.setProperty("--navy", t.navy || "#0F1E36");
+      document.documentElement.style.setProperty("--navy-light", t.navyLight || "#1B3154");
+      document.documentElement.style.setProperty("--accent", t.accent || "#F59E0B");
+
+      document.getElementById("siteTitle").textContent = t.title || DEFAULT_STATE.theme.title;
+      document.getElementById("siteBadge").textContent = t.badge || DEFAULT_STATE.theme.badge;
+      document.getElementById("siteSlogan").textContent = t.slogan || DEFAULT_STATE.theme.slogan;
+      document.title = `${t.title} — Portail Sapeurs-Pompiers SDIS 81`;
+
+      const logo = document.getElementById("brandLogo");
+      if (t.customLogo) {
+        logo.innerHTML = `<img src="${t.customLogo}" alt="Logo" class="w-full h-full object-cover rounded-xl" />`;
+      } else {
+        logo.innerHTML = `<i class="fa-solid fa-fire-flame-curved"></i>`;
+      }
+
+      document.getElementById("adminToolbar").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminIcon").className = isAdmin ? "fa-solid fa-unlock" : "fa-solid fa-lock";
+      document.getElementById("adminLabel").textContent = isAdmin ? "Admin actif" : "Admin";
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      const bd = document.getElementById("modalBackdrop");
+      bd.classList.remove("hidden");
+      bd.classList.add("flex");
+    }
+
+    function closeModal() {
+      const bd = document.getElementById("modalBackdrop");
+      bd.classList.add("hidden");
+      bd.classList.remove("flex");
+    }
+
+    function renderPhonesModal(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const filtered = state.phones.filter((p) =>
+        (p.label + " " + p.desc + " " + p.number).toLowerCase().includes(q)
+      );
+      openModal("Numéros Utiles — CSP Albi / SDIS 81", `
+        <input id="phoneSearch" type="search" value="${filter.replace(/"/g, "&quot;")}" placeholder="Rechercher un service, poste, numéro..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+        <div class="divide-y border rounded-xl overflow-hidden">
+          ${filtered.map((p) => `
+            <div class="p-3.5 flex items-center justify-between gap-3 bg-white">
+              <div>
+                <div class="font-bold text-slate-900 flex items-center gap-2">
+                  ${p.label}
+                  ${p.priority ? '<span class="text-[10px] uppercase px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">Prioritaire</span>' : ""}
+                </div>
+                <div class="text-xs text-slate-500">${p.desc || ""}</div>
+              </div>
+              <a href="tel:${(p.number || "").replace(/\s+/g, "")}" class="font-mono font-bold text-primary whitespace-nowrap">${p.number}</a>
+            </div>
+          `).join("") || '<div class="p-4 text-sm text-slate-500">Aucun numéro trouvé.</div>'}
+        </div>
+        ${isAdmin ? `
+          <div class="border-t pt-4 space-y-2">
+            <div class="text-xs font-bold uppercase text-slate-500">Ajouter un numéro</div>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <input id="newPhLabel" placeholder="Libellé" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="newPhDesc" placeholder="Description" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="newPhNum" placeholder="Numéro" class="border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <button id="addPhoneBtn" class="px-4 py-2 rounded-lg bg-navy text-white text-sm font-semibold">Ajouter</button>
+          </div>` : ""}
+      `);
+      document.getElementById("phoneSearch").oninput = (e) => renderPhonesModal(e.target.value);
+      if (isAdmin) {
+        document.getElementById("addPhoneBtn").onclick = async () => {
+          const label = document.getElementById("newPhLabel").value.trim();
+          const desc = document.getElementById("newPhDesc").value.trim();
+          const number = document.getElementById("newPhNum").value.trim();
+          if (!label || !number) return;
+          state.phones.unshift({ id: "ph_" + Date.now(), label, desc, number, priority: false });
+          await saveState();
+          renderPhonesModal(document.getElementById("phoneSearch").value);
+        };
+      }
+    }
+
+    function openPinModal() {
+      openModal("Déverrouillage Administrateur", `
+        <p class="text-sm text-slate-600">Saisissez le code PIN de l'équipe (par défaut : <strong>1818</strong>).</p>
+        <input id="pinInput" type="password" inputmode="numeric" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest" placeholder="••••" />
+        <button id="pinSubmit" class="w-full py-2.5 rounded-xl bg-primary text-white font-bold">Valider</button>
+      `);
+      document.getElementById("pinSubmit").onclick = () => {
+        if (document.getElementById("pinInput").value === (state.adminPin || "1818")) {
+          isAdmin = true;
+          closeModal();
+          applyTheme();
+          renderTab();
+        } else {
+          alert("Code PIN incorrect.");
+        }
+      };
+    }
+
+    async function openBackupModal() {
+      const est = await getStorageEstimate();
+      openModal("Code PIN & Sauvegarde (IndexedDB)", `
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+          <div class="font-bold text-emerald-900">Stockage IndexedDB actif</div>
+          <div class="text-emerald-800 text-xs mt-0.5">Espace utilisé : <strong>${est.usedMB} Mo</strong> / ${est.quotaMB} Mo estimés</div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase text-slate-500">Modifier le Code PIN Administrateur</label>
+          <div class="flex gap-2">
+            <input id="newPinInput" value="${state.adminPin || "1818"}" class="border rounded-xl px-3 py-2 flex-1" />
+            <button id="savePinBtn" class="px-4 py-2 rounded-xl bg-navy text-white font-semibold text-sm">Enregistrer</button>
+          </div>
+        </div>
+        <div class="space-y-2 pt-2 border-t">
+          <div class="text-xs font-bold uppercase text-slate-500">Exporter / Importer les données (JSON)</div>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <button id="exportJsonBtn" class="py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm">
+              <i class="fa-solid fa-download mr-1.5"></i> Télécharger la sauvegarde (.json)
+            </button>
+            <label class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border text-slate-800 font-semibold text-sm text-center cursor-pointer">
+              <i class="fa-solid fa-upload mr-1.5"></i> Restaurer une sauvegarde (.json)
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `);
+
+      document.getElementById("savePinBtn").onclick = async () => {
+        const pin = document.getElementById("newPinInput").value.trim();
+        if (pin.length < 4) return alert("PIN de 4 caractères minimum.");
+        state.adminPin = pin;
+        await saveState();
+        alert("Code PIN enregistré.");
+      };
+
+      document.getElementById("exportJsonBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify(state)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `csp-albi-eq3-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      document.getElementById("importJsonInput").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          state = mergeState(parsed);
+          await saveState();
+          applyTheme();
+          renderTab();
+          openBackupModal();
+          alert("Sauvegarde restaurée avec succès.");
+        } catch {
+          alert("Fichier JSON invalide.");
+        }
+      };
+    }
+
+    function openThemeModal() {
+      const t = state.theme;
+      openModal("Personnaliser le thème du portail", `
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold">Titre</label><input id="thTitle" value="${t.title}" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="text-xs font-semibold">Badge</label><input id="thBadge" value="${t.badge}" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+          <div class="sm:col-span-2"><label class="text-xs font-semibold">Slogan</label><input id="thSlogan" value="${t.slogan}" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="text-xs font-semibold">Couleur principale</label><input id="thPrimary" type="color" value="${t.primary}" class="w-full h-10 border rounded-lg" /></div>
+          <div><label class="text-xs font-semibold">Couleur marine</label><input id="thNavy" type="color" value="${t.navy}" class="w-full h-10 border rounded-lg" /></div>
+          <div class="sm:col-span-2"><label class="text-xs font-semibold">Logo personnalisé (compressé auto)</label><input id="thLogo" type="file" accept="image/jpeg,image/png" class="text-sm" /></div>
+        </div>
+        <button id="saveThemeBtn" class="w-full py-2.5 rounded-xl bg-primary text-white font-bold">Enregistrer le thème</button>
+      `);
+      document.getElementById("saveThemeBtn").onclick = async () => {
+        t.title = document.getElementById("thTitle").value.trim() || DEFAULT_STATE.theme.title;
+        t.badge = document.getElementById("thBadge").value.trim() || DEFAULT_STATE.theme.badge;
+        t.slogan = document.getElementById("thSlogan").value.trim() || DEFAULT_STATE.theme.slogan;
+        t.primary = document.getElementById("thPrimary").value;
+        t.navy = document.getElementById("thNavy").value;
+        const logoFile = document.getElementById("thLogo").files[0];
+        if (logoFile) t.customLogo = await compressImage(logoFile, 300, 0.85);
+        await saveState();
+        applyTheme();
+        closeModal();
+      };
+    }
+
+    function renderTab() {
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const active = btn.dataset.tab === currentTab;
+        btn.classList.toggle("border-amber-400", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-white/5", active);
+      });
+
+      const container = document.getElementById("appContent");
+      if (currentTab === "accueil") {
+        const totalVotes = state.poll.options.reduce((acc, o) => acc + (o.votes || 0), 0) || 1;
+        const gardePlan = state.plannings.find((p) => p.category === "garde") || state.plannings[0];
+        const formPlan = state.plannings.find((p) => p.category === "formation" || p.category === "sdis81") || state.plannings[1];
+        const repasPlan = state.cohesion.find((c) => c.category === "repas") || state.cohesion[0];
+
+        container.innerHTML = `
+          <div class="bg-gradient-to-r from-red-700 to-red-900 text-white rounded-2xl p-5 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-xl">
+                <i class="fa-solid fa-bullhorn"></i>
+              </div>
+              <div>
+                <div class="text-xs uppercase tracking-wider font-bold text-red-200">Consigne / Info Flash</div>
+                <p id="flashText" class="font-semibold text-sm sm:text-base mt-0.5">${state.flashAlert}</p>
+              </div>
+            </div>
+            ${isAdmin ? '<button id="editFlashBtn" class="px-3.5 py-2 rounded-lg bg-white text-red-800 font-bold text-xs shrink-0">Modifier</button>' : ""}
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-400">Planning de Garde</div>
+              <div class="font-bold text-lg text-navy">${gardePlan?.title || "Aucun planning"}</div>
+              <div class="text-xs text-slate-500">${gardePlan?.period || ""}</div>
+              <button data-goto="plannings" class="text-xs font-bold text-primary hover:underline pt-1">Consulter →</button>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-400">Planning Formation</div>
+              <div class="font-bold text-lg text-navy">${formPlan?.title || "Calendrier SDIS 81"}</div>
+              <div class="text-xs text-slate-500">${formPlan?.period || ""}</div>
+              <button data-goto="plannings" class="text-xs font-bold text-primary hover:underline pt-1">Voir les formations →</button>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-2">
+              <div class="text-xs font-bold uppercase text-slate-400">Planning Repas</div>
+              <div class="font-bold text-lg text-navy">${repasPlan?.title || "Repas de garde"}</div>
+              <div class="text-xs text-slate-500">${repasPlan?.date || ""}</div>
+              <button data-goto="cohesion" class="text-xs font-bold text-primary hover:underline pt-1">Ouvrir →</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-display font-bold text-lg text-navy flex items-center gap-2">
+                <i class="fa-solid fa-square-poll-vertical text-primary"></i> Sondage d'Équipe
+              </h2>
+              ${isAdmin ? '<button id="editPollBtn" class="text-xs font-bold text-primary hover:underline">Modifier le sondage</button>' : ""}
+            </div>
+            <p class="font-semibold text-slate-800">${state.poll.question}</p>
+            <div class="space-y-2.5">
+              ${state.poll.options.map((opt) => {
+                const pct = Math.round(((opt.votes || 0) / totalVotes) * 100);
+                const voted = state.poll.votedOptionId === opt.id;
+                return `
+                  <button data-vote="${opt.id}" class="w-full text-left border rounded-xl p-3 relative overflow-hidden hover:border-primary transition">
+                    <div class="absolute inset-y-0 left-0 bg-red-100/80" style="width:${pct}%"></div>
+                    <div class="relative flex items-center justify-between gap-2 text-sm">
+                      <span class="font-semibold ${voted ? "text-primary" : "text-slate-800"}">${opt.text}</span>
+                      <span class="font-bold text-slate-700">${opt.votes || 0} votes (${pct}%)</span>
+                    </div>
+                  </button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll("[data-goto]").forEach((b) => {
+          b.onclick = () => { currentTab = b.dataset.goto; renderTab(); };
+        });
+
+        container.querySelectorAll("[data-vote]").forEach((b) => {
+          b.onclick = async () => {
+            const id = b.dataset.vote;
+            const prev = state.poll.votedOptionId;
+            if (prev === id) return;
+            if (prev) {
+              const oldOpt = state.poll.options.find((o) => o.id === prev);
+              if (oldOpt && oldOpt.votes > 0) oldOpt.votes -= 1;
+            }
+            const nextOpt = state.poll.options.find((o) => o.id === id);
+            if (nextOpt) nextOpt.votes = (nextOpt.votes || 0) + 1;
+            state.poll.votedOptionId = id;
+            await saveState();
+            renderTab();
+          };
+        });
+
+        if (isAdmin) {
+          document.getElementById("editFlashBtn").onclick = async () => {
+            const next = prompt("Nouvelle consigne / info flash :", state.flashAlert);
+            if (next !== null && next.trim()) {
+              state.flashAlert = next.trim();
+              await saveState();
+              renderTab();
+            }
+          };
+          document.getElementById("editPollBtn").onclick = () => {
+            openModal("Modifier le sondage", `
+              <input id="pollQ" value="${state.poll.question.replace(/"/g, "&quot;")}" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <textarea id="pollOpts" rows="4" class="w-full border rounded-lg px-3 py-2 text-sm">${state.poll.options.map((o) => o.text).join("\n")}</textarea>
+              <button id="savePollBtn" class="w-full py-2.5 rounded-xl bg-primary text-white font-bold">Enregistrer (RAZ votes)</button>
+            `);
+            document.getElementById("savePollBtn").onclick = async () => {
+              const q = document.getElementById("pollQ").value.trim();
+              const lines = document.getElementById("pollOpts").value.split("\n").map((s) => s.trim()).filter(Boolean);
+              if (!q || lines.length < 2) return;
+              state.poll = {
+                question: q,
+                options: lines.map((text, i) => ({ id: "opt_" + i + "_" + Date.now(), text, votes: 0 })),
+                votedOptionId: null
+              };
+              await saveState();
+              closeModal();
+              renderTab();
+            };
+          };
+        }
+        return;
+      }
+
+      if (currentTab === "plannings") {
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-bold text-xl text-navy">Planning de Garde &amp; Planning Formation</h2>
+          </div>
+          ${isAdmin ? `
+            <div class="bg-white rounded-2xl p-4 border space-y-3">
+              <div class="font-bold text-sm text-navy">Publier un planning (Lien Google Drive et/ou PDF, JPEG, JPG, PNG)</div>
+              <div class="grid sm:grid-cols-3 gap-2.5">
+                <select id="plCat" class="border rounded-lg px-3 py-2 text-sm bg-white">
+                  <option value="garde">Planning de garde</option>
+                  <option value="formation">Planning formation</option>
+                </select>
+                <input id="plTitle" placeholder="Titre (ex. Garde Équipe 3 — Janvier)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="plPeriod" placeholder="Période / Groupe" class="border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div class="grid sm:grid-cols-2 gap-2.5 items-center">
+                <input id="plDrive" type="url" placeholder="Lien Google Drive (https://drive.google.com/...)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="plFile" type="file" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" class="text-sm" />
+              </div>
+              <button id="addPlBtn" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Publier le planning</button>
+            </div>` : ""}
+          <div class="grid md:grid-cols-2 gap-4">
+            ${state.plannings.map((p) => {
+              const isForm = p.category === "formation" || p.category === "sdis81";
+              return `
+                <div class="bg-white rounded-2xl p-4 border shadow-sm space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded mb-1 ${isForm ? "bg-blue-100 text-blue-800" : "bg-red-100 text-red-800"}">
+                        ${isForm ? "Planning Formation" : "Planning de Garde"}
+                      </span>
+                      <div class="font-bold text-navy">${p.title}</div>
+                      <div class="text-xs text-slate-500">${p.period || ""} • ${p.updatedAt || ""}</div>
+                    </div>
+                    ${isAdmin ? `<button data-del-pl="${p.id}" class="text-xs text-red-600 font-semibold">Suppr.</button>` : ""}
+                  </div>
+                  ${renderAttachmentBlock(p)}
+                </div>`;
+            }).join("")}
+          </div>
+        `;
+        if (isAdmin) {
+          document.getElementById("addPlBtn").onclick = async () => {
+            const category = document.getElementById("plCat").value;
+            const title = document.getElementById("plTitle").value.trim();
+            const period = document.getElementById("plPeriod").value.trim() || "CSP Albi • SDIS 81";
+            const driveUrl = document.getElementById("plDrive").value.trim();
+            const file = document.getElementById("plFile").files[0];
+            if (!title) return alert("Saisissez un titre.");
+            const processed = await processUploadedFile(file);
+            if (processed === null) return;
+            state.plannings.unshift({
+              id: "pl_" + Date.now(),
+              title,
+              category,
+              period,
+              updatedAt: new Date().toLocaleDateString("fr-FR"),
+              driveUrl,
+              fileType: processed.fileType,
+              dataUrl: processed.dataUrl
+            });
+            await saveState();
+            renderTab();
+          };
+          container.querySelectorAll("[data-del-pl]").forEach((b) => {
+            b.onclick = async () => {
+              state.plannings = state.plannings.filter((x) => x.id !== b.dataset.delPl);
+              await saveState();
+              renderTab();
+            };
+          });
+        }
+        return;
+      }
+
+      if (currentTab === "cohesion") {
+        container.innerHTML = `
+          <h2 class="font-display font-bold text-xl text-navy">Cohésion &amp; Planning Repas</h2>
+          ${isAdmin ? `
+            <div class="bg-white rounded-2xl p-4 border space-y-3">
+              <div class="font-bold text-sm text-navy">Ajouter un planning repas ou événement (Lien Drive et/ou PDF, JPEG, JPG, PNG)</div>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <input id="cohTitle" placeholder="Titre (ex. Planning Repas — 1er Trimestre)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="cohDate" placeholder="Date / Période" class="border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <textarea id="cohDetails" rows="2" placeholder="Détails, tour de popote, consignes..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+              <div class="grid sm:grid-cols-2 gap-2.5 items-center">
+                <input id="cohDrive" type="url" placeholder="Lien Google Drive (https://drive.google.com/...)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="cohFile" type="file" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" class="text-sm" />
+              </div>
+              <button id="addCohBtn" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Publier</button>
+            </div>` : ""}
+          <div class="grid md:grid-cols-2 gap-4">
+            ${state.cohesion.map((it) => `
+              <div class="bg-white rounded-2xl p-4 border shadow-sm space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded mb-1 bg-amber-100 text-amber-900">Planning Repas / Cohésion</span>
+                    <div class="font-bold text-navy">${it.title}</div>
+                    <div class="text-xs text-slate-500">${it.date || ""}</div>
+                  </div>
+                  ${isAdmin ? `<button data-del-coh="${it.id}" class="text-xs text-red-600 font-semibold">Suppr.</button>` : ""}
+                </div>
+                <p class="text-sm text-slate-700">${it.details || it.notes || ""}</p>
+                ${renderAttachmentBlock(it)}
+              </div>
+            `).join("")}
+          </div>
+        `;
+        if (isAdmin) {
+          document.getElementById("addCohBtn").onclick = async () => {
+            const title = document.getElementById("cohTitle").value.trim();
+            const date = document.getElementById("cohDate").value.trim();
+            const details = document.getElementById("cohDetails").value.trim();
+            const driveUrl = document.getElementById("cohDrive").value.trim();
+            const file = document.getElementById("cohFile").files[0];
+            if (!title) return alert("Saisissez un titre.");
+            const processed = await processUploadedFile(file);
+            if (processed === null) return;
+            state.cohesion.unshift({
+              id: "coh_" + Date.now(),
+              category: "repas",
+              title,
+              date,
+              details,
+              driveUrl,
+              fileType: processed.fileType,
+              dataUrl: processed.dataUrl
+            });
+            await saveState();
+            renderTab();
+          };
+          container.querySelectorAll("[data-del-coh]").forEach((b) => {
+            b.onclick = async () => {
+              state.cohesion = state.cohesion.filter((x) => x.id !== b.dataset.delCoh);
+              await saveState();
+              renderTab();
+            };
+          });
+        }
+        return;
+      }
+
+      if (currentTab === "bibliotheque") {
+        container.innerHTML = `
+          <h2 class="font-display font-bold text-xl text-navy">Bibliothèque (Incendie / FDF / Secours)</h2>
+          ${isAdmin ? `
+            <div class="bg-white rounded-2xl p-4 border space-y-3">
+              <div class="font-bold text-sm text-navy">Ajouter une ressource (Lien Google Drive et/ou PDF, JPEG, JPG, PNG)</div>
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                <input id="libTitle" placeholder="Titre (ex. GTO Lecture du feu / Cartes DFCI)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="libCat" placeholder="Catégorie (Incendie, FDF, Secours, ARI...)" class="border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <textarea id="libNotes" rows="2" placeholder="Description ou résumé..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+              <div class="grid sm:grid-cols-2 gap-2.5 items-center">
+                <input id="libDrive" type="url" placeholder="Lien Google Drive (https://drive.google.com/...)" class="border rounded-lg px-3 py-2 text-sm" />
+                <input id="libFile" type="file" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" class="text-sm" />
+              </div>
+              <button id="addLibBtn" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Ajouter à la bibliothèque</button>
+            </div>` : ""}
+          <div class="grid md:grid-cols-2 gap-4">
+            ${state.library.map((it) => `
+              <div class="bg-white rounded-2xl p-4 border shadow-sm space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded mb-1 bg-slate-100 text-slate-700">${it.category || "Documentation"}</span>
+                    <div class="font-bold text-navy">${it.title}</div>
+                  </div>
+                  ${isAdmin ? `<button data-del-lib="${it.id}" class="text-xs text-red-600 font-semibold">Suppr.</button>` : ""}
+                </div>
+                <p class="text-sm text-slate-700">${it.notes || ""}</p>
+                ${renderAttachmentBlock(it)}
+              </div>
+            `).join("")}
+          </div>
+        `;
+        if (isAdmin) {
+          document.getElementById("addLibBtn").onclick = async () => {
+            const title = document.getElementById("libTitle").value.trim();
+            const category = document.getElementById("libCat").value.trim() || "Documentation";
+            const notes = document.getElementById("libNotes").value.trim();
+            const driveUrl = document.getElementById("libDrive").value.trim();
+            const file = document.getElementById("libFile").files[0];
+            if (!title) return alert("Saisissez un titre.");
+            const processed = await processUploadedFile(file);
+            if (processed === null) return;
+            state.library.unshift({
+              id: "lib_" + Date.now(),
+              title,
+              category,
+              notes,
+              driveUrl,
+              fileType: processed.fileType,
+              dataUrl: processed.dataUrl
+            });
+            await saveState();
+            renderTab();
+          };
+          container.querySelectorAll("[data-del-lib]").forEach((b) => {
+            b.onclick = async () => {
+              state.library = state.library.filter((x) => x.id !== b.dataset.delLib);
+              await saveState();
+              renderTab();
+            };
+          });
+        }
+        return;
+      }
+
+      const mapList = {
+        manoeuvres: { title: "Manœuvres & FMA", key: "manoeuvres" },
+        reunions: { title: "Équipe & Réunions", key: "meetings" }
+      };
+      const cfg = mapList[currentTab];
+      const items = state[cfg.key] || [];
+      container.innerHTML = `
+        <h2 class="font-display font-bold text-xl text-navy">${cfg.title}</h2>
+        ${isAdmin ? `
+          <div class="bg-white rounded-2xl p-4 border space-y-2">
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input id="itemTitle" placeholder="Titre" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="itemMeta" placeholder="Date / Catégorie / Lieu" class="border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <textarea id="itemDesc" rows="2" placeholder="Détails, consignes..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            <button id="addItemBtn" class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold">Ajouter</button>
+          </div>` : ""}
+        <div class="grid md:grid-cols-2 gap-4">
+          ${items.map((it) => `
+            <div class="bg-white rounded-2xl p-4 border shadow-sm space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-navy">${it.title}</div>
+                ${isAdmin ? `<button data-del-item="${it.id}" class="text-xs text-red-600 font-semibold">Suppr.</button>` : ""}
+              </div>
+              <div class="text-xs text-slate-500">${it.date || it.category || it.type || ""} ${it.location ? "• " + it.location : ""}</div>
+              <p class="text-sm text-slate-700">${it.notes || it.details || it.summary || ""}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      if (isAdmin) {
+        document.getElementById("addItemBtn").onclick = async () => {
+          const title = document.getElementById("itemTitle").value.trim();
+          const meta = document.getElementById("itemMeta").value.trim();
+          const desc = document.getElementById("itemDesc").value.trim();
+          if (!title) return;
+          state[cfg.key].unshift({ id: "it_" + Date.now(), title, date: meta, notes: desc });
+          await saveState();
+          renderTab();
+        };
+        container.querySelectorAll("[data-del-item]").forEach((b) => {
+          b.onclick = async () => {
+            state[cfg.key] = state[cfg.key].filter((x) => x.id !== b.dataset.delItem);
+            await saveState();
+            renderTab();
+          };
+        });
+      }
+    }
+
+    async function initApp() {
+      const saved = await idbGet(STATE_KEY);
+      if (saved) {
+        state = mergeState(saved);
+      } else {
+        for (const k of LEGACY_KEYS) {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            try {
+              state = mergeState(JSON.parse(raw));
+              await idbSet(STATE_KEY, state);
+              break;
+            } catch {}
+          }
+        }
+      }
+      applyTheme();
+      renderTab();
+      updateStorageInfo();
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((b) => {
+      b.onclick = () => { currentTab = b.dataset.tab; renderTab(); };
+    });
+    document.getElementById("btnQuickPhones").onclick = () => renderPhonesModal("");
+    document.getElementById("btnAdminToggle").onclick = () => (isAdmin ? openBackupModal() : openPinModal());
+    document.getElementById("btnLockAdmin").onclick = () => { isAdmin = false; applyTheme(); renderTab(); };
+    document.getElementById("btnOpenTheme").onclick = openThemeModal;
+    document.getElementById("btnOpenBackup").onclick = openBackupModal;
+    document.getElementById("modalClose").onclick = closeModal;
+    document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+
+    initApp();
+  </script>
+</body>
+</html>
